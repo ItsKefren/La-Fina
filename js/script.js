@@ -557,8 +557,65 @@ if (cartToggle && cartPanel && cartClose && cartOverlay) {
 
 }
 
+/* =====================================================
+   13. SELECCIÓN DE PRECIOS Y PRESENTACIONES
+===================================================== */
+
+const productCards = document.querySelectorAll(
+    "#productsGrid .product-card"
+);
+
+productCards.forEach(card => {
+
+    const productName = card.querySelector("h3")?.textContent.trim();
+    const priceContainer = card.querySelector(".product-prices");
+
+    if (!productName || !priceContainer) return;
+
+    const originalPrices = priceContainer.querySelectorAll("span");
+
+    originalPrices.forEach((priceElement, index) => {
+
+        const originalText = priceElement.textContent.trim();
+
+        const priceButton = document.createElement("button");
+
+        priceButton.type = "button";
+        priceButton.className = "price-option";
+
+        priceButton.textContent = `Presentación ${index + 1} · ${originalText}`;
+
+        priceButton.dataset.product = productName;
+        priceButton.dataset.price = originalText.replace(/\D/g, "");
+
+        priceButton.setAttribute("aria-pressed", "false");
+
+        priceButton.addEventListener("click", () => {
+
+            // Solo una presentación seleccionada por producto.
+            priceContainer.querySelectorAll(".price-option").forEach(option => {
+                option.classList.remove("selected");
+                option.setAttribute("aria-pressed", "false");
+            });
+
+            priceButton.classList.add("selected");
+            priceButton.setAttribute("aria-pressed", "true");
+
+            console.log(
+                "Producto:", productName,
+                "Precio:", priceButton.dataset.price
+            );
+
+        });
+
+        priceElement.replaceWith(priceButton);
+
+    });
+
+});
+
     /* =====================================================
-       13. MENSAJE DE INICIO
+       14. MENSAJE DE INICIO
     ===================================================== */
 
     console.log(
