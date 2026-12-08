@@ -779,8 +779,6 @@ if (checkoutButton) {
             "",
             "Hola, quiero realizar el siguiente pedido.",
             "",
-            "================================",
-            "",
             "*DETALLE DEL PEDIDO*",
             ""
         ];
@@ -795,11 +793,8 @@ if (checkoutButton) {
                 `Cantidad: ${item.quantity}`,
                 `Precio unitario: ${formatCOP(item.price)}`,
                 `Subtotal: ${formatCOP(subtotal)}`,
-                "",
-                "--------------------------------"
+                ""
             );
-
-            messageLines.push("");
         });
 
         const total = cart.reduce(
@@ -808,19 +803,21 @@ if (checkoutButton) {
         );
 
         messageLines.push(
+            "------------------------------",
             "*TOTAL DEL PEDIDO*",
             `*${formatCOP(total)}*`,
-            "",
-            "================================",
             "",
             "Quedo pendiente de la confirmacion de mi pedido.",
             "Muchas gracias."
         );
 
-        const message = messageLines.join("\n");
+        // Codificar cada linea por separado
+        const encodedMessage = messageLines
+            .map(line => encodeURIComponent(line))
+            .join("%0A");
 
         const whatsappURL =
-            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            `https://wa.me/${phone}?text=${encodedMessage}`;
 
         window.location.href = whatsappURL;
     });
