@@ -163,6 +163,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const themeToggle = createThemeButton();
 
+/** @param {"light" | "dark"} theme */
+  
     function applyTheme(theme) {
 
         const isDark = theme === "dark";
