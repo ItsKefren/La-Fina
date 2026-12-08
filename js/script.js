@@ -518,8 +518,47 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
+/* =====================================================
+   12. APERTURA Y CIERRE DEL CARRITO
+===================================================== */
+
+const cartToggle = document.getElementById("cartToggle");
+const cartPanel = document.getElementById("cartPanel");
+const cartClose = document.getElementById("cartClose");
+const cartOverlay = document.getElementById("cartOverlay");
+
+function openCart() {
+    cartPanel.classList.add("open");
+    cartOverlay.classList.add("open");
+
+    cartPanel.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+}
+
+function closeCart() {
+    cartPanel.classList.remove("open");
+    cartOverlay.classList.remove("open");
+
+    cartPanel.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+}
+
+if (cartToggle && cartPanel && cartClose && cartOverlay) {
+
+    cartToggle.addEventListener("click", openCart);
+    cartClose.addEventListener("click", closeCart);
+    cartOverlay.addEventListener("click", closeCart);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeCart();
+        }
+    });
+
+}
+
     /* =====================================================
-       12. MENSAJE DE INICIO
+       13. MENSAJE DE INICIO
     ===================================================== */
 
     console.log(
