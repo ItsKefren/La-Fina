@@ -716,6 +716,13 @@ const productCards = document.querySelectorAll(
     "#productsGrid .product-card"
 );
 
+// Determinar el tamaño según el precio.
+function getSizeLabel(price) {
+    if (price === 500) return "Pequeño";
+    if (price <= 3000) return "Mediano";
+    return "Grande";
+}
+
 productCards.forEach(card => {
     const productName = card.querySelector("h3")?.textContent.trim();
     const priceContainer = card.querySelector(".product-prices");
@@ -724,14 +731,18 @@ productCards.forEach(card => {
 
     const originalPrices = priceContainer.querySelectorAll("span");
 
-    originalPrices.forEach((priceElement, index) => {
+    originalPrices.forEach(priceElement => {
         const originalText = priceElement.textContent.trim();
-
         const price = Number(originalText.replace(/\D/g, ""));
 
         if (!price) return;
 
-        const presentation = `Presentación ${index + 1}`;
+        let presentation = getSizeLabel(price);
+
+        // Conservar la variante de aliñados con queso salado.
+        if (/con queso salado/i.test(originalText)) {
+            presentation = `Con queso salado · ${presentation}`;
+        }
 
         const priceButton = document.createElement("button");
 
@@ -753,6 +764,7 @@ productCards.forEach(card => {
         priceElement.replaceWith(priceButton);
     });
 });
+
 
 /* Dibujar carrito vacío al iniciar */
 
