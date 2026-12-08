@@ -623,43 +623,61 @@ function renderCart() {
         cartTotal.textContent = formatCOP(totalPrice);
     }
 
+    // Estado del carrito vacío.
     if (cart.length === 0) {
-        cartItemsContainer.innerHTML =
-            '<p class="cart-empty">Tu carrito está vacío.</p>';
+        cartItemsContainer.innerHTML = `
+            <div class="cart-empty">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <h3>Tu carrito está vacío</h3>
+                <p>¡Agrega tus panes favoritos!</p>
+            </div>
+        `;
         return;
     }
 
-    cartItemsContainer.innerHTML = cart.map((item, index) => `
-        <article class="cart-item">
-            <div class="cart-item-info">
-                <h3>${escapeHTML(item.product)}</h3>
-                <p>${escapeHTML(item.presentation)}</p>
-                <strong>${formatCOP(item.price)}</strong>
-            </div>
+    // Mostrar productos y sus subtotales.
+    cartItemsContainer.innerHTML = cart.map((item, index) => {
+        const subtotal = item.price * item.quantity;
 
-            <div class="cart-item-controls">
-                <button type="button"
-                    data-action="decrease"
-                    data-index="${index}"
-                    aria-label="Disminuir cantidad">−</button>
+        return `
+            <article class="cart-item">
+                <div class="cart-item-info">
+                    <h3>${escapeHTML(item.product)}</h3>
+                    <p>${escapeHTML(item.presentation)}</p>
 
-                <span>${item.quantity}</span>
+                    <span class="cart-unit-price">
+                        Precio unitario: ${formatCOP(item.price)}
+                    </span>
 
-                <button type="button"
-                    data-action="increase"
-                    data-index="${index}"
-                    aria-label="Aumentar cantidad">+</button>
+                    <strong class="cart-item-subtotal">
+                        Subtotal: ${formatCOP(subtotal)}
+                    </strong>
+                </div>
 
-                <button type="button"
-                    class="cart-remove"
-                    data-action="remove"
-                    data-index="${index}"
-                    aria-label="Eliminar producto">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
-            </div>
-        </article>
-    `).join("");
+                <div class="cart-item-controls">
+                    <button type="button"
+                        data-action="decrease"
+                        data-index="${index}"
+                        aria-label="Disminuir cantidad">−</button>
+
+                    <span>${item.quantity}</span>
+
+                    <button type="button"
+                        data-action="increase"
+                        data-index="${index}"
+                        aria-label="Aumentar cantidad">+</button>
+
+                    <button type="button"
+                        class="cart-remove"
+                        data-action="remove"
+                        data-index="${index}"
+                        aria-label="Eliminar producto">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
 }
 
 /* Evitar insertar texto como HTML */
