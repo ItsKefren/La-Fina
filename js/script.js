@@ -814,8 +814,10 @@ if (checkoutButton) {
         // Codificar cada linea por separado
         const message = messageLines.join("\n");
         const whatsappURL =
-            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-        window.location.href = whatsappURL;
+          
+        `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+        window.open(whatsappURL, "_blank");
     });
 }
 
