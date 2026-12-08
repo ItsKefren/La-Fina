@@ -519,7 +519,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 /* =====================================================
-   12. APERTURA Y CIERRE DEL CARRITO
+   12. CARRITO DE COMPRAS
 ===================================================== */
 
 const cartToggle = document.getElementById("cartToggle");
@@ -527,38 +527,180 @@ const cartPanel = document.getElementById("cartPanel");
 const cartClose = document.getElementById("cartClose");
 const cartOverlay = document.getElementById("cartOverlay");
 
+const cartItemsContainer = document.getElementById("cartItems");
+const cartCount = document.getElementById("cartCount");
+const cartTotal = document.getElementById("cartTotal");
+
+let cart = [];
+
+function formatCOP(value) {
+    return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+    }).format(value);
+}
+
 function openCart() {
+    if (!cartPanel || !cartOverlay) return;
+
     cartPanel.classList.add("open");
     cartOverlay.classList.add("open");
-
     cartPanel.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
 }
 
 function closeCart() {
+    if (!cartPanel || !cartOverlay) return;
+
     cartPanel.classList.remove("open");
     cartOverlay.classList.remove("open");
-
     cartPanel.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
 }
 
 if (cartToggle && cartPanel && cartClose && cartOverlay) {
-
     cartToggle.addEventListener("click", openCart);
     cartClose.addEventListener("click", closeCart);
     cartOverlay.addEventListener("click", closeCart);
 
     document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeCart();
-        }
+        if (event.key === "Escape") closeCart();
     });
+}
 
+/* Añadir un producto */
+
+function addToCart(product, price, presentation) {
+    const existingItem = cart.find(item =>
+        item.product === product &&
+        item.price === price &&
+        item.presentation === presentation
+    );
+
+    if (existingItem) {
+        existingItem.quantity++;
+    } else {
+        cart.push({
+            product,
+            price,
+            presentation,
+            quantity: 1
+        });
+    }
+
+    renderCart();
+}
+
+/* Dibujar el contenido del carrito */
+
+function renderCart() {
+    if (!cartItemsContainer) return;
+
+    const totalQuantity = cart.reduce(
+        (sum, item) => sum + item.quantity,
+        0
+    );
+
+    const totalPrice = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
+
+    if (cartCount) {
+        cartCount.textContent = totalQuantity;
+    }
+
+    if (cartTotal) {
+        cartTotal.textContent = formatCOP(totalPrice);
+    }
+
+    if (cart.length === 0) {
+        cartItemsContainer.innerHTML =
+            '<p class="cart-empty">Tu carrito está vacío.</p>';
+        return;
+    }
+
+    cartItemsContainer.innerHTML = cart.map((item, index) => `
+        <article class="cart-item">
+            <div class="cart-item-info">
+                <h3>${escapeHTML(item.product)}</h3>
+                <p>${escapeHTML(item.presentation)}</p>
+                <strong>${formatCOP(item.price)}</strong>
+            </div>
+
+            <div class="cart-item-controls">
+                <button type="button"
+                    data-action="decrease"
+                    data-index="${index}"
+                    aria-label="Disminuir cantidad">−</button>
+
+                <span>${item.quantity}</span>
+
+                <button type="button"
+                    data-action="increase"
+                    data-index="${index}"
+                    aria-label="Aumentar cantidad">+</button>
+
+                <button type="button"
+                    class="cart-remove"
+                    data-action="remove"
+                    data-index="${index}"
+                    aria-label="Eliminar producto">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </article>
+    `).join("");
+}
+
+/* Evitar insertar texto como HTML */
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+/* Controles de cantidad y eliminación */
+
+if (cartItemsContainer) {
+    cartItemsContainer.addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const index = Number(button.dataset.index);
+        const action = button.dataset.action;
+        const item = cart[index];
+
+        if (!item) return;
+
+        if (action === "increase") {
+            item.quantity++;
+        }
+
+        if (action === "decrease") {
+            item.quantity--;
+
+            if (item.quantity <= 0) {
+                cart.splice(index, 1);
+            }
+        }
+
+        if (action === "remove") {
+            cart.splice(index, 1);
+        }
+
+        renderCart();
+    });
 }
 
 /* =====================================================
-   13. SELECCIÓN DE PRECIOS Y PRESENTACIONES
+   13. PRODUCTOS Y PRESENTACIONES
 ===================================================== */
 
 const productCards = document.querySelectorAll(
@@ -566,7 +708,6 @@ const productCards = document.querySelectorAll(
 );
 
 productCards.forEach(card => {
-
     const productName = card.querySelector("h3")?.textContent.trim();
     const priceContainer = card.querySelector(".product-prices");
 
@@ -575,44 +716,38 @@ productCards.forEach(card => {
     const originalPrices = priceContainer.querySelectorAll("span");
 
     originalPrices.forEach((priceElement, index) => {
-
         const originalText = priceElement.textContent.trim();
+
+        const price = Number(originalText.replace(/\D/g, ""));
+
+        if (!price) return;
+
+        const presentation = `Presentación ${index + 1}`;
 
         const priceButton = document.createElement("button");
 
         priceButton.type = "button";
         priceButton.className = "price-option";
-
-        priceButton.textContent = `Presentación ${index + 1} · ${originalText}`;
-
-        priceButton.dataset.product = productName;
-        priceButton.dataset.price = originalText.replace(/\D/g, "");
-
-        priceButton.setAttribute("aria-pressed", "false");
+        priceButton.textContent =
+            `${presentation} · ${formatCOP(price)}`;
 
         priceButton.addEventListener("click", () => {
-
-            // Solo una presentación seleccionada por producto.
-            priceContainer.querySelectorAll(".price-option").forEach(option => {
-                option.classList.remove("selected");
-                option.setAttribute("aria-pressed", "false");
-            });
+            addToCart(productName, price, presentation);
 
             priceButton.classList.add("selected");
-            priceButton.setAttribute("aria-pressed", "true");
 
-            console.log(
-                "Producto:", productName,
-                "Precio:", priceButton.dataset.price
-            );
-
+            setTimeout(() => {
+                priceButton.classList.remove("selected");
+            }, 500);
         });
 
         priceElement.replaceWith(priceButton);
-
     });
-
 });
+
+/* Dibujar carrito vacío al iniciar */
+
+renderCart();
 
     /* =====================================================
        14. MENSAJE DE INICIO
