@@ -537,6 +537,8 @@ const cartTotal = document.getElementById("cartTotal");
 
 let cart = [];
 
+/** @param {number} value */
+  
 function formatCOP(value) {
     return new Intl.NumberFormat("es-CO", {
         style: "currency",
