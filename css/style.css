@@ -2592,3 +2592,7 @@ a:focus-visible {
         transform: none !important;
     }
 }
+/* Evitar que el icono intercepte los toques del menú */
+.menu-toggle i {
+    pointer-events: none;
+}
