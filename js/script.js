@@ -816,8 +816,8 @@ if (checkoutButton) {
             .map(line => encodeURIComponent(line))
             .join("%0D%0A");
 
-        const whatsappURL =
-            `https://wa.me/${phone}?text=${encodedMessage}`;
+      const whatsappURL =
+    `https://api.whatsapp.com/send?phone=${phone}&text=${encodedMessage}`;
 
         window.location.href = whatsappURL;
     });
