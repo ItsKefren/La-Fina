@@ -749,6 +749,49 @@ productCards.forEach(card => {
 
 renderCart();
 
+/* =====================================================
+   13. ENVIAR PEDIDO POR WHATSAPP
+===================================================== */
+
+const checkoutButton = document.getElementById("checkoutButton");
+
+if (checkoutButton) {
+    checkoutButton.addEventListener("click", () => {
+
+        if (cart.length === 0) {
+            alert("Tu carrito está vacío. Añade algunos productos primero.");
+            return;
+        }
+
+        const phone = "573147172313";
+
+        let message = "¡Hola! Quiero realizar el siguiente pedido:\n\n";
+
+        cart.forEach(item => {
+            const subtotal = item.price * item.quantity;
+
+            message += `• ${item.product}\n`;
+            message += `  ${item.presentation}\n`;
+            message += `  Cantidad: ${item.quantity}\n`;
+            message += `  Precio: ${formatCOP(item.price)}\n`;
+            message += `  Subtotal: ${formatCOP(subtotal)}\n\n`;
+        });
+
+        const total = cart.reduce(
+            (sum, item) => sum + item.price * item.quantity,
+            0
+        );
+
+        message += `TOTAL DEL PEDIDO: ${formatCOP(total)}\n\n`;
+        message += "Quedo pendiente de la confirmación. ¡Gracias!";
+
+        const whatsappURL =
+            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+        window.location.href = whatsappURL;
+    });
+}
+
     /* =====================================================
        14. MENSAJE DE INICIO
     ===================================================== */
