@@ -812,13 +812,9 @@ if (checkoutButton) {
         );
 
         // Codificar cada linea por separado
-        const encodedMessage = messageLines
-            .map(line => encodeURIComponent(line))
-            .join("%0D%0A");
-
-      const whatsappURL =
-    `https://api.whatsapp.com/send?phone=${phone}&text=${encodedMessage}`;
-
+        const message = messageLines.join("\n");
+        const whatsappURL =
+            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
         window.location.href = whatsappURL;
     });
 }
