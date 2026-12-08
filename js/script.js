@@ -814,7 +814,7 @@ if (checkoutButton) {
         // Codificar cada linea por separado
         const encodedMessage = messageLines
             .map(line => encodeURIComponent(line))
-            .join("%0A");
+            .join("%0D%0A");
 
         const whatsappURL =
             `https://wa.me/${phone}?text=${encodedMessage}`;
