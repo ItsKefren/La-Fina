@@ -2414,3 +2414,181 @@ body {
         height: 42px;
     }
 }
+
+/* =====================================================
+   19. MICROINTERACCIONES Y DETALLES FINALES
+   Panadería La Fina
+===================================================== */
+
+/* Transiciones suaves para elementos interactivos */
+
+.btn,
+.filter-btn,
+.price-option,
+.theme-toggle,
+.menu-toggle,
+.cart-toggle,
+.cart-close,
+.cart-item-controls button,
+.nav-link,
+.text-link {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Botones principales */
+
+.btn {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+/* Filtros del catálogo */
+
+.filter-btn {
+    transition:
+        transform 0.22s ease,
+        background-color 0.22s ease,
+        color 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+.filter-btn:active {
+    transform: scale(0.95);
+}
+
+/* Opciones de precios */
+
+.price-option {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+
+    transition:
+        transform 0.22s ease,
+        background-color 0.22s ease,
+        color 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+.price-option:active {
+    transform: scale(0.95);
+}
+
+.price-option.selected {
+    background: var(--primary-dark);
+    color: #fffaf3;
+    border-color: var(--primary-dark);
+    box-shadow: 0 5px 14px rgba(112, 69, 47, 0.2);
+}
+
+/* Tarjetas del catálogo */
+
+.product-card {
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.product-image img {
+    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* Iconos interactivos */
+
+.theme-toggle,
+.menu-toggle {
+    transition:
+        transform 0.25s ease,
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.theme-toggle:active,
+.menu-toggle:active {
+    transform: scale(0.92);
+}
+
+/* Botones de cantidad del carrito */
+
+.cart-item-controls button {
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.cart-item-controls button:active {
+    transform: scale(0.91);
+}
+
+/* Enlaces */
+
+.text-link {
+    transition:
+        gap 0.25s ease,
+        color 0.25s ease;
+}
+
+/* Estados de teclado accesibles */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* Efectos hover únicamente en dispositivos con ratón */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .price-option:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .filter-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .theme-toggle:hover {
+        transform: rotate(15deg);
+    }
+
+    .menu-toggle:hover {
+        background: var(--accent-soft);
+    }
+
+    .cart-item-controls button:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* Respeto a usuarios que prefieren menos movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn,
+    .filter-btn,
+    .price-option,
+    .product-card,
+    .product-image img,
+    .theme-toggle,
+    .menu-toggle,
+    .cart-item-controls button,
+    .text-link {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+}
