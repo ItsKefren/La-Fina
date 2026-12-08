@@ -2146,6 +2146,22 @@ body {
     font-size: 0.82rem;
 }
 
+/* Precio unitario y subtotal en líneas separadas */
+
+.cart-unit-price {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-soft);
+    font-size: 0.84rem;
+}
+
+.cart-item-subtotal {
+    display: block;
+    margin-top: 5px;
+    color: var(--primary);
+    font-size: 0.95rem;
+}
+
 .cart-item-info strong {
     color: var(--primary);
     font-size: 0.95rem;
