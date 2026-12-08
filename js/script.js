@@ -759,22 +759,30 @@ if (checkoutButton) {
     checkoutButton.addEventListener("click", () => {
 
         if (cart.length === 0) {
-            alert("Tu carrito está vacío. Añade algunos productos primero.");
+            alert("Tu carrito está vacío. Añade productos primero.");
             return;
         }
 
         const phone = "573147172313";
 
-        let message = "¡Hola! Quiero realizar el siguiente pedido:\n\n";
+        const separator = "━━━━━━━━━━━━━━━━━━";
 
-        cart.forEach(item => {
+        let message = 
+            "🥐 *PANADERÍA LA FINA*\n" +
+            "¡Hola! Quiero realizar el siguiente pedido.\n\n" +
+            separator + "\n" +
+            "🛒 *DETALLE DEL PEDIDO*\n\n";
+
+        cart.forEach((item, index) => {
+
             const subtotal = item.price * item.quantity;
 
-            message += `• ${item.product}\n`;
-            message += `  ${item.presentation}\n`;
-            message += `  Cantidad: ${item.quantity}\n`;
-            message += `  Precio: ${formatCOP(item.price)}\n`;
-            message += `  Subtotal: ${formatCOP(subtotal)}\n\n`;
+            message +=
+                `*${index + 1}. ${item.product}*\n` +
+                `   Presentación: ${item.presentation}\n` +
+                `   Cantidad: ${item.quantity}\n` +
+                `   Precio unitario: ${formatCOP(item.price)}\n` +
+                `   Subtotal: *${formatCOP(subtotal)}*\n\n`;
         });
 
         const total = cart.reduce(
@@ -782,8 +790,12 @@ if (checkoutButton) {
             0
         );
 
-        message += `TOTAL DEL PEDIDO: ${formatCOP(total)}\n\n`;
-        message += "Quedo pendiente de la confirmación. ¡Gracias!";
+        message +=
+            separator + "\n" +
+            `💰 *TOTAL: ${formatCOP(total)}*\n` +
+            separator + "\n\n" +
+            "📌 Quedo pendiente de la confirmación de mi pedido.\n" +
+            "¡Muchas gracias!";
 
         const whatsappURL =
             `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
