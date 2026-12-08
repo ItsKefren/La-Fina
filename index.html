@@ -1,0 +1,963 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panadería La Fina | Sabor recién horneado</title>
+
+    <meta name="description" content="Descubre los deliciosos panes, pasteles y productos horneados de Panadería La Fina. Sabor y tradición en cada bocado.">
+
+    <meta name="theme-color" content="#f8f1e7">
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS principal -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Favicon provisional -->
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+</head>
+
+<body>
+
+    <!-- ==========================================
+         BARRA SUPERIOR
+    =========================================== -->
+
+    <div class="top-bar">
+        <p>
+            <i class="fa-solid fa-bread-slice"></i>
+            Hecho con cariño, recién horneado para ti
+        </p>
+    </div>
+
+
+    <!-- ==========================================
+         NAVEGACIÓN
+    =========================================== -->
+
+    <header class="header" id="inicio">
+
+        <div class="container navbar">
+
+            <a href="#inicio" class="brand" aria-label="Panadería La Fina, inicio">
+
+                <div class="brand-icon">
+                    <i class="fa-solid fa-bread-slice"></i>
+                </div>
+
+                <div class="brand-text">
+                    <span class="brand-name">La Fina</span>
+                    <span class="brand-subtitle">PANADERÍA</span>
+                </div>
+
+            </a>
+
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                aria-label="Abrir menú"
+                aria-expanded="false"
+                aria-controls="navigation">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
+
+
+            <nav class="navigation" id="navigation">
+
+                <a href="#inicio" class="nav-link active">Inicio</a>
+
+                <a href="#panes" class="nav-link">Nuestros panes</a>
+
+                <a href="#bebidas" class="nav-link">Bebidas</a>
+
+                <a href="#nosotros" class="nav-link">Nosotros</a>
+
+                <a href="#contacto" class="nav-link nav-contact">
+                    Contáctanos
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+
+    <main>
+
+        <!-- ==========================================
+             PORTADA / HERO
+        =========================================== -->
+
+        <section class="hero">
+
+            <div class="hero-overlay"></div>
+
+            <div class="container hero-content">
+
+                <span class="eyebrow">
+                    <i class="fa-solid fa-wheat-awn"></i>
+                    EL SABOR DE LO RECIÉN HORNEADO
+                </span>
+
+                <h1>
+                    Un buen día<br>
+                    comienza con<br>
+                    <span>algo delicioso.</span>
+                </h1>
+
+                <p class="hero-description">
+                    En Panadería La Fina encontrarás ese sabor especial
+                    que convierte cualquier momento en algo delicioso.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="#panes" class="btn btn-primary">
+                        Descubrir nuestros panes
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                    <a href="#nosotros" class="btn btn-outline">
+                        Conócenos
+                    </a>
+
+                </div>
+
+                <div class="hero-note">
+                    <i class="fa-solid fa-heart"></i>
+                    Preparado con cariño para ti
+                </div>
+
+            </div>
+
+            <div class="hero-decoration">
+                <i class="fa-solid fa-wheat-awn"></i>
+            </div>
+
+        </section>
+
+
+
+        <!-- ==========================================
+             BENEFICIOS
+        =========================================== -->
+
+        <section class="features">
+
+            <div class="container features-grid">
+
+                <article class="feature-item">
+
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-bread-slice"></i>
+                    </div>
+
+                    <div>
+                        <h3>Variedad</h3>
+                        <p>Productos para todos los gustos.</p>
+                    </div>
+
+                </article>
+
+
+                <article class="feature-item">
+
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+
+                    <div>
+                        <h3>Tradición</h3>
+                        <p>El sabor que siempre provoca volver.</p>
+                    </div>
+
+                </article>
+
+
+                <article class="feature-item">
+
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+
+                    <div>
+                        <h3>Buenos precios</h3>
+                        <p>Delicias para diferentes presupuestos.</p>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ==========================================
+             CATÁLOGO DE PANES
+        =========================================== -->
+
+        <section class="products-section section-padding" id="panes">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        NUESTRO CATÁLOGO
+                    </span>
+
+                    <h2>
+                        Delicias que salen<br>
+                        <span>del horno</span>
+                    </h2>
+
+                    <p>
+                        Explora nuestra variedad de panes y productos.
+                        ¡Seguro encontrarás tu favorito!
+                    </p>
+
+                </div>
+
+
+                <!-- FILTROS -->
+
+                <div class="category-filters" id="categoryFilters">
+                    <button class="filter-btn active" data-filter="todos" aria-pressed="true">
+                        Todos
+                    </button>
+
+                    <button class="filter-btn" data-filter="panes-dulces" aria-pressed="false">
+                        Panes Dulces
+                    </button>
+
+                    <button class="filter-btn" data-filter="panes-salados" aria-pressed="false">
+                        Panes Salados
+                    </button>
+
+                    <button class="filter-btn" data-filter="dulces-pasteles" aria-pressed="false">
+                        Dulces y pasteles
+                    </button>
+</div>
+
+
+                <!-- PRODUCTOS -->
+
+                <div class="products-grid" id="productsGrid">
+
+
+                    <!-- PAN DE MANTEQUILLA -->
+
+                    <article class="product-card" data-category="panes-salados">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85"
+                                alt="Pan artesanal ilustrativo"
+                                loading="lazy">
+
+                            <span class="product-tag">Pan Salado</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Pan de mantequilla</h3>
+
+                            <p>
+                                Suave, delicioso y perfecto para cualquier momento.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$500</span>
+                                <span>$1.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- PAN DE QUESO MIEL -->
+
+                    <article class="product-card" data-category="panes-dulces">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=700&q=85"
+                                alt="Pan horneado ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Pan de queso miel</h3>
+
+                            <p>
+                                Una combinación deliciosa entre queso y un toque dulce.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$500</span>
+                                <span>$1.000</span>
+                                <span>$2.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- PAN DE BOCADILLO CON QUESO -->
+
+                    <article class="product-card" data-category="panes-dulces">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85"
+                                alt="Pan relleno ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Pan de bocadillo con queso</h3>
+
+                            <p>
+                                El contraste perfecto entre dulce y salado.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$1.000</span>
+                                <span>$2.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- CARTERAS DE AREQUIPE -->
+
+                    <article class="product-card" data-category="panes-dulces">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700&q=85"
+                                alt="Pastelería hojaldrada ilustrativa"
+                                loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Carteras de arequipe con queso</h3>
+
+                            <p>
+                                Hojaldre con una combinación irresistible.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$500</span>
+                                <span>$1.000</span>
+                                <span>$2.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- CROISSANT -->
+
+                    <article class="product-card" data-category="panes-salados">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700&q=85"
+                                alt="Croissant ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Salado</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Croissant de jamón y queso</h3>
+
+                            <p>
+                                Una opción deliciosa con relleno de jamón y queso.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$2.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- ALIÑADOS -->
+
+                    <article class="product-card" data-category="panes-salados">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=700&q=85"
+                                alt="Pan aliñado ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Salado</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Aliñados</h3>
+
+                            <p>
+                                Pan tradicional de sabor especial.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$1.000</span>
+                                <span>Con queso salado $1.500</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- CEREBRITOS -->
+
+                    <article class="product-card" data-category="panes-dulces">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85"
+                                alt="Panecillo ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Cerebritos de queso dulce</h3>
+
+                            <p>
+                                Pequeños, deliciosos y con queso dulce.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$500</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- MANITOS DE BOCADILLO -->
+
+                    <article class="product-card" data-category="panes-dulces">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700&q=85"
+                                alt="Pastelito ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Manitos de bocadillo</h3>
+
+                            <p>
+                                Un bocado dulce con delicioso bocadillo.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$500</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- PAN DE MORTADELA -->
+
+                    <article class="product-card" data-category="panes-salados">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85"
+                                alt="Pan horneado ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Salado</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Pan de mortadela</h3>
+
+                            <p>
+                                Una opción salada para disfrutar a cualquier hora.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$1.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- PAN DE FRUTA CRISTALIZADA -->
+
+                    <article class="product-card" data-category="panes-dulces">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=700&q=85"
+                                alt="Pan dulce ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Pan de fruta cristalizada con arequipe</h3>
+
+                            <p>
+                                Una mezcla dulce con fruta cristalizada y arequipe.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$1.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- PAN INTEGRAL -->
+
+                    <article class="product-card" data-category="panes-salados">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85"
+                                alt="Pan integral ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Pan Salado</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Pan integral</h3>
+
+                            <p>
+                                Una alternativa para acompañar tus comidas.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$1.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- MUFFINS -->
+
+                    <article class="product-card" data-category="dulces-pasteles">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=700&q=85"
+                                alt="Muffin ilustrativo"
+                                loading="lazy">
+                            <span class="product-tag">Dulce</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Muffins</h3>
+
+                            <p>
+                                Pequeños bizcochos ideales para acompañar el café.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$1.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- PAN LONCHA -->
+
+                    <article class="product-card" data-category="panes-salados">
+
+                        <div class="product-image">
+
+                            <img
+                                src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=700&q=85"
+                                alt="Pan horneado con queso ilustrativo"
+                                loading="lazy">
+
+                            <span class="product-tag">Pan Salado</span>
+
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>Pan loncha</h3>
+
+                            <p>
+                                Jamón y queso costeño por dentro, con una loncha
+                                de mozzarella encima.
+                            </p>
+
+                            <div class="product-prices">
+                                <span>$3.000</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+
+                    <!-- PAN CORTADO -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85" alt="Pan cortado" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Pan cortado</h3>
+                            <p>Pan dulce con fruta cristalizada, arequipe y coco rallado por encima.</p>
+                            <div class="product-prices"><span>$2.500</span></div>
+                        </div>
+                    </article>
+
+                    <!-- DONAS DE AREQUIPE -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1551024506-0al1b4c9b8a2?w=700&q=85" alt="Donas de arequipe" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Donas de arequipe</h3>
+                            <p>Suaves donas con un delicioso relleno de arequipe.</p>
+                            <div class="product-prices"><span>$1.000</span></div>
+                        </div>
+                    </article>
+
+                    <!-- ROSCONES DE BOCADILLO -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85" alt="Roscones de bocadillo" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Roscones de bocadillo</h3>
+                            <p>Un clásico dulce con el sabor tradicional del bocadillo.</p>
+                            <div class="product-prices"><span>$2.000</span></div>
+                        </div>
+                    </article>
+
+                    <!-- ROSCONES ESPECIALES -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700&q=85" alt="Roscones especiales" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Roscones especiales</h3>
+                            <p>Con fruta cristalizada, queso, bocadillo, coco rallado y arequipe en el centro.</p>
+                            <div class="product-prices"><span>$4.000</span></div>
+                        </div>
+                    </article>
+
+                    <!-- PANES GRANDES DE QUESO -->
+                    <article class="product-card" data-category="panes-salados">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=700&q=85" alt="Panes grandes de queso" loading="lazy">
+                            <span class="product-tag">Pan Salado</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Panes grandes de queso</h3>
+                            <p>Disponibles en queso salado con mantequilla o queso miel agridulce.</p>
+                            <div class="product-prices"><span>$5.000</span></div>
+                        </div>
+                    </article>
+
+                    <!-- GALLETAS -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=700&q=85" alt="Galletas" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Galletas</h3>
+                            <p>Elige entre galletas con punto rojo o con chispitas de colores.</p>
+                            <div class="product-prices"><span>$1.000</span></div>
+                        </div>
+                    </article>
+
+                    <!-- PIÑITAS DE AZÚCAR -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85" alt="Piñitas de azúcar" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Piñitas de azúcar</h3>
+                            <p>Pequeños bocados horneados con un toque dulce.</p>
+                            <div class="product-prices"><span>$500</span></div>
+                        </div>
+                    </article>
+
+                    <!-- PASTELITOS DE AREQUIPE -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700&q=85" alt="Pastelitos de arequipe" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Pastelitos de arequipe</h3>
+                            <p>Pastelitos suaves con el sabor dulce del arequipe.</p>
+                            <div class="product-prices"><span>$1.500</span></div>
+                        </div>
+                    </article>
+
+                    <!-- CHICHARRONES DE BOCADILLO -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=85" alt="Chicharrones de bocadillo" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Chicharrones de bocadillo</h3>
+                            <p>Una preparación hojaldrada con delicioso bocadillo.</p>
+                            <div class="product-prices"><span>$1.500</span></div>
+                        </div>
+                    </article>
+
+                    <!-- CONOS DE FULL AREQUIPE -->
+                    <article class="product-card" data-category="panes-dulces">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1551024506-0al1b4c9b8a2?w=700&q=85" alt="Conos de full arequipe" loading="lazy">
+                            <span class="product-tag">Pan Dulce</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Conos de full arequipe</h3>
+                            <p>Conos rellenos con abundante arequipe.</p>
+                            <div class="product-prices"><span>$3.000</span></div>
+                        </div>
+                    </article>
+
+                    <!-- DEDITOS HORNEADOS -->
+                    <article class="product-card" data-category="panes-salados">
+                        <div class="product-image">
+                            <img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=700&q=85" alt="Deditos horneados" loading="lazy">
+                            <span class="product-tag">Pan Salado</span>
+                        </div>
+                        <div class="product-info">
+                            <h3>Deditos horneados</h3>
+                            <p>Deditos horneados, ideales para disfrutar a cualquier hora.</p>
+                            <div class="product-prices"><span>$2.000</span></div>
+                        </div>
+                    </article>
+
+                </div>
+
+                <p class="products-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Los precios están expresados en pesos colombianos (COP).
+                </p>
+            </div>
+        </section>
+
+        <!-- BANNER ESPECIAL -->
+        <section class="special-banner">
+            <div class="container special-content">
+                <div class="special-text">
+                    <span class="eyebrow"><i class="fa-solid fa-star"></i> UN ANTOJO ESPECIAL</span>
+                    <h2>Pequeños momentos,<br><span>grandes sabores.</span></h2>
+                    <p>Encuentra ese pan o dulce que hace especial cualquier momento del día.</p>
+                    <a href="#contacto" class="btn btn-light">Visítanos <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="special-decoration" aria-hidden="true">
+                    <i class="fa-solid fa-cookie-bite"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- BEBIDAS -->
+        <section class="drinks-section section-padding" id="bebidas">
+            <div class="container">
+                <div class="section-heading">
+                    <span class="eyebrow">PARA ACOMPAÑAR</span>
+                    <h2>Algo delicioso para <span>beber</span></h2>
+                    <p>Estamos preparando esta sección para ofrecerte más opciones.</p>
+                </div>
+                <div class="coming-soon">
+                    <div class="coming-soon-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                    <h3>Muy pronto</h3>
+                    <p>Próximamente encontrarás aquí nuestras bebidas para acompañar tus productos favoritos.</p>
+                    <span class="coming-label">PRÓXIMAMENTE</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOBRE NOSOTROS -->
+        <section class="about-section section-padding" id="nosotros">
+            <div class="container about-grid">
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1000&q=85"
+                         alt="Pan recién horneado en una panadería" loading="lazy">
+                    <div class="about-image-label"><i class="fa-solid fa-heart"></i> Hecho con cariño</div>
+                </div>
+                <div class="about-content">
+                    <span class="eyebrow">CONÓCENOS</span>
+                    <h2>El gusto por lo <span>bien hecho.</span></h2>
+                    <p>En Panadería La Fina nos encanta compartir productos deliciosos para acompañar tus días. Queremos que encuentres variedad, buenos precios y ese sabor que siempre provoca volver.</p>
+                    <p>Te esperamos para que descubras tus favoritos.</p>
+                    <a href="#contacto" class="text-link">Ponte en contacto <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACTO -->
+        <section class="contact-section section-padding" id="contacto">
+            <div class="container">
+                <div class="contact-box">
+                    <div class="contact-content">
+                        <span class="eyebrow">ESTAMOS PARA ATENDERTE</span>
+                        <h2>¿Se te antojó <br>algo delicioso?</h2>
+                        <p>Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!</p>
+                        <div class="contact-details">
+                            <div><i class="fa-solid fa-store"></i><span>CL 1B CR 8 6 Martínez, Cereté.</span></div>
+                            <div><i class="fa-solid fa-bread-slice"></i><span>Pan recién horneado y productos para todos los gustos</span></div>
+                        </div>
+                    </div>
+                    <div class="contact-decoration" aria-hidden="true">
+                        <i class="fa-solid fa-wheat-awn"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-main">
+            <div class="footer-brand">
+                <a href="#inicio" class="brand" aria-label="Panadería La Fina, inicio">
+                    <span class="brand-icon"><i class="fa-solid fa-bread-slice"></i></span>
+                    <span class="brand-text">
+                        <span class="brand-name" style="color:#f6eadc">La Fina</span>
+                        <span class="brand-subtitle" style="color:#cbb9a7">PANADERÍA</span>
+                    </span>
+                </a>
+                <p style="margin-top:18px;color:#d7c7b7;max-width:290px">Sabor y tradición en cada bocado. Gracias por elegirnos.</p>
+            </div>
+            <div>
+                <h3 style="font-family:'Playfair Display',serif;margin-bottom:16px">Explora</h3>
+                <ul style="display:grid;gap:10px;color:#d7c7b7">
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#panes">Nuestros panes</a></li>
+                    <li><a href="#bebidas">Bebidas</a></li>
+                    <li><a href="#nosotros">Nosotros</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 style="font-family:'Playfair Display',serif;margin-bottom:16px">Nuestro catálogo</h3>
+                <ul style="display:grid;gap:10px;color:#d7c7b7">
+                    <li><a href="#panes" data-category-link="panes-salados">Panes Salados</a></li>
+                    <li><a href="#panes" data-category-link="panes-dulces">Panes Dulces</a></li>
+</ul>
+            </div>
+            <div>
+                <h3 style="font-family:'Playfair Display',serif;margin-bottom:16px">Panadería La Fina</h3>
+                <p style="color:#d7c7b7">Del horno a tu mesa, con cariño y buenos sabores.</p>
+            </div>
+        </div>
+        <div class="container" style="border-top:1px solid rgba(255,255,255,.13);padding-top:20px;padding-bottom:22px;color:#cbb9a7;font-size:.82rem;text-align:center">
+            © <span id="currentYear"></span> Panadería La Fina. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <button id="backToTop" class="btn btn-primary" type="button"
+            aria-label="Volver arriba"
+            style="position:fixed;right:22px;bottom:22px;z-index:900;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript principal: debe cargarse después del contenido -->
+    <script src="js/script.js" defer></script>
+</body>
+</html>
