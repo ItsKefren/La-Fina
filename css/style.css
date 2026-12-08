@@ -2282,3 +2282,135 @@ body {
 }
 
 */
+
+/* =========================================
+   REDISEÑO VISUAL DE LOS PRODUCTOS DEL CARRITO
+========================================= */
+
+.cart-items {
+    padding: 18px 3px;
+}
+
+.cart-item {
+    gap: 15px;
+    margin-bottom: 14px;
+    padding: 18px;
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cart-item:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+}
+
+.cart-item-info h3 {
+    font-family: "Playfair Display", serif;
+    font-size: 1.08rem;
+    line-height: 1.35;
+}
+
+.cart-item-info p {
+    margin-top: 5px;
+    font-size: 0.84rem;
+}
+
+.cart-unit-price {
+    margin-top: 9px;
+    font-size: 0.82rem;
+}
+
+.cart-item-subtotal {
+    display: inline-block;
+    width: fit-content;
+    margin-top: 10px;
+    padding: 6px 11px;
+    background: var(--accent-soft);
+    color: var(--primary-dark);
+    border-radius: 9px;
+    font-size: 0.9rem;
+}
+
+/* Controles de cantidad */
+
+.cart-item-controls {
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.cart-item-controls button {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.cart-item-controls button:active {
+    transform: scale(0.94);
+}
+
+.cart-item-controls span {
+    min-width: 28px;
+    font-size: 1rem;
+}
+
+/* Botón para eliminar */
+
+.cart-item-controls .cart-remove {
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    background: transparent;
+    border-color: rgba(198, 83, 83, 0.25);
+    color: #c65353;
+}
+
+.cart-item-controls .cart-remove:hover {
+    background: #c65353;
+    border-color: #c65353;
+    color: white;
+}
+
+/* Estado vacío */
+
+.cart-empty {
+    padding: 55px 15px;
+}
+
+.cart-empty i {
+    display: block;
+    margin-bottom: 17px;
+    color: var(--accent);
+    font-size: 2.8rem;
+}
+
+.cart-empty h3 {
+    margin-bottom: 7px;
+    color: var(--text);
+    font-family: "Playfair Display", serif;
+    font-size: 1.3rem;
+}
+
+/* Ajustes para celulares */
+
+@media (max-width: 480px) {
+    .cart-panel {
+        padding: 18px;
+    }
+
+    .cart-item {
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    .cart-item-controls button {
+        width: 42px;
+        height: 42px;
+    }
+}
