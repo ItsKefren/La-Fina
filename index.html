@@ -95,6 +95,39 @@
 
     </header>
 
+    
+<!-- CARRITO DE COMPRAS -->
+<button class="cart-toggle" id="cartToggle" type="button">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <span>Mi carrito</span>
+    <span class="cart-count" id="cartCount">0</span>
+</button>
+
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<aside class="cart-panel" id="cartPanel" aria-hidden="true">
+    <div class="cart-header">
+        <h2>Mi carrito</h2>
+        <button id="cartClose" type="button" aria-label="Cerrar carrito">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+        <p class="cart-empty">Tu carrito está vacío.</p>
+    </div>
+
+    <div class="cart-footer">
+        <div class="cart-total">
+            <span>Total:</span>
+            <strong id="cartTotal">$0</strong>
+        </div>
+
+        <button id="checkoutButton" type="button">
+            Realizar pedido
+        </button>
+    </div>
+</aside>
 
 
     <main>
