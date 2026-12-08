@@ -164,7 +164,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const themeToggle = createThemeButton();
 
 /** @param {"light" | "dark"} theme */
-  
     function applyTheme(theme) {
 
         const isDark = theme === "dark";
@@ -248,7 +247,6 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
 /** @param {string} category */
-      
         function filterProducts(category) {
 
             productCards.forEach(card => {
@@ -538,7 +536,6 @@ const cartTotal = document.getElementById("cartTotal");
 let cart = [];
 
 /** @param {number} value */
-  
 function formatCOP(value) {
     return new Intl.NumberFormat("es-CO", {
         style: "currency",
@@ -582,7 +579,6 @@ if (cartToggle && cartPanel && cartClose && cartOverlay) {
  * @param {number} price
  * @param {string} presentation
  */
-  
 function addToCart(product, price, presentation) {
     const existingItem = cart.find(item =>
         item.product === product &&
@@ -669,7 +665,6 @@ function renderCart() {
 /* Evitar insertar texto como HTML */
 
 /** @param {string} value */
-  
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
