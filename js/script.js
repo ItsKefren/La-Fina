@@ -774,24 +774,32 @@ if (checkoutButton) {
 
         const phone = "573147172313";
 
-        const separator = "━━━━━━━━━━━━━━━━━━";
-
-        let message = 
-            "🥐 *PANADERÍA LA FINA*\n" +
-            "¡Hola! Quiero realizar el siguiente pedido.\n\n" +
-            separator + "\n" +
-            "🛒 *DETALLE DEL PEDIDO*\n\n";
+        const messageLines = [
+            "*PANADERIA LA FINA*",
+            "",
+            "Hola, quiero realizar el siguiente pedido.",
+            "",
+            "================================",
+            "",
+            "*DETALLE DEL PEDIDO*",
+            ""
+        ];
 
         cart.forEach((item, index) => {
 
             const subtotal = item.price * item.quantity;
 
-            message +=
-                `*${index + 1}. ${item.product}*\n` +
-                `   Presentación: ${item.presentation}\n` +
-                `   Cantidad: ${item.quantity}\n` +
-                `   Precio unitario: ${formatCOP(item.price)}\n` +
-                `   Subtotal: *${formatCOP(subtotal)}*\n\n`;
+            messageLines.push(
+                `*${index + 1}. ${item.product}*`,
+                `Presentacion: ${item.presentation}`,
+                `Cantidad: ${item.quantity}`,
+                `Precio unitario: ${formatCOP(item.price)}`,
+                `Subtotal: ${formatCOP(subtotal)}`,
+                "",
+                "--------------------------------"
+            );
+
+            messageLines.push("");
         });
 
         const total = cart.reduce(
@@ -799,12 +807,17 @@ if (checkoutButton) {
             0
         );
 
-        message +=
-            separator + "\n" +
-            `💰 *TOTAL: ${formatCOP(total)}*\n` +
-            separator + "\n\n" +
-            "📌 Quedo pendiente de la confirmación de mi pedido.\n" +
-            "¡Muchas gracias!";
+        messageLines.push(
+            "*TOTAL DEL PEDIDO*",
+            `*${formatCOP(total)}*`,
+            "",
+            "================================",
+            "",
+            "Quedo pendiente de la confirmacion de mi pedido.",
+            "Muchas gracias."
+        );
+
+        const message = messageLines.join("\n");
 
         const whatsappURL =
             `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
