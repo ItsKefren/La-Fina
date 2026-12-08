@@ -247,6 +247,8 @@ document.addEventListener("DOMContentLoaded", () => {
             ".product-card"
         );
 
+/** @param {string} category */
+      
         function filterProducts(category) {
 
             productCards.forEach(card => {
