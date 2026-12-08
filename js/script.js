@@ -577,6 +577,12 @@ if (cartToggle && cartPanel && cartClose && cartOverlay) {
 
 /* Añadir un producto */
 
+/**
+ * @param {string} product
+ * @param {number} price
+ * @param {string} presentation
+ */
+  
 function addToCart(product, price, presentation) {
     const existingItem = cart.find(item =>
         item.product === product &&
