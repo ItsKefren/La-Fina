@@ -813,8 +813,31 @@ if (checkoutButton) {
     });
 }
 
+/* =====================================================
+   14. FUTURO SISTEMA DE DOMICILIOS
+   ESTADO: DESACTIVADO
+===================================================== */
+
+/*
+
+PENDIENTE PARA CUANDO SE HABILITE EL SERVICIO:
+
+1. Solicitar nombre del cliente.
+2. Solicitar dirección de entrega.
+3. Solicitar barrio o sector.
+4. Solicitar referencias para encontrar la dirección.
+5. Calcular el costo del domicilio.
+6. Añadir el costo al total del pedido.
+7. Incluir todos los datos en el mensaje de WhatsApp.
+
+IMPORTANTE:
+No activar hasta que la panadería tenga
+definidas las zonas de cobertura y tarifas.
+
+*/
+
     /* =====================================================
-       14. MENSAJE DE INICIO
+       15. MENSAJE DE INICIO
     ===================================================== */
 
     console.log(
