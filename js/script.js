@@ -668,6 +668,8 @@ function renderCart() {
 
 /* Evitar insertar texto como HTML */
 
+/** @param {string} value */
+  
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
