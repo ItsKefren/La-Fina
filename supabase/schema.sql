@@ -1,0 +1,100 @@
+create table if not exists public.admin_users (
+    user_id uuid primary key references auth.users (id) on delete cascade,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.products (
+    id uuid primary key default gen_random_uuid(),
+    name text not null check (char_length(name) between 1 and 100),
+    description text not null check (char_length(description) <= 500),
+    category text not null check (category in ('panes-dulces', 'panes-salados', 'dulces-pasteles')),
+    image_url text,
+    prices integer[] not null check (
+        cardinality(prices) > 0
+        and array_position(prices, null) is null
+        and 0 < all(prices)
+    ),
+    price_labels text[] not null default '{}'
+        check (cardinality(price_labels) = 0 or cardinality(price_labels) = cardinality(prices)),
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists public.site_content (
+    key text primary key,
+    label text not null,
+    value text not null check (char_length(value) <= 1000),
+    updated_at timestamptz not null default now()
+);
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select exists (
+        select 1
+        from public.admin_users
+        where user_id = auth.uid()
+    );
+$$;
+
+revoke all on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
+alter table public.admin_users enable row level security;
+alter table public.products enable row level security;
+alter table public.site_content enable row level security;
+
+grant select on public.admin_users to authenticated;
+grant select on public.products, public.site_content to anon, authenticated;
+grant insert, update, delete on public.products, public.site_content to authenticated;
+
+drop policy if exists "Admins can read their own role" on public.admin_users;
+create policy "Admins can read their own role"
+    on public.admin_users for select to authenticated
+    using ((select auth.uid()) = user_id);
+
+drop policy if exists "Products are public" on public.products;
+create policy "Products are public"
+    on public.products for select to anon, authenticated
+    using (true);
+
+drop policy if exists "Admins can insert products" on public.products;
+create policy "Admins can insert products"
+    on public.products for insert to authenticated
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can update products" on public.products;
+create policy "Admins can update products"
+    on public.products for update to authenticated
+    using ((select public.is_admin()))
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can delete products" on public.products;
+create policy "Admins can delete products"
+    on public.products for delete to authenticated
+    using ((select public.is_admin()));
+
+drop policy if exists "Site content is public" on public.site_content;
+create policy "Site content is public"
+    on public.site_content for select to anon, authenticated
+    using (true);
+
+drop policy if exists "Admins can insert site content" on public.site_content;
+create policy "Admins can insert site content"
+    on public.site_content for insert to authenticated
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can update site content" on public.site_content;
+create policy "Admins can update site content"
+    on public.site_content for update to authenticated
+    using ((select public.is_admin()))
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can delete site content" on public.site_content;
+create policy "Admins can delete site content"
+    on public.site_content for delete to authenticated
+    using ((select public.is_admin()));
