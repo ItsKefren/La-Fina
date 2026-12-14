@@ -2808,6 +2808,21 @@ a:focus-visible {
     align-items: start;
 }
 
+.reviews-layout:has(.reviews-empty) {
+    grid-template-columns: minmax(0, 760px);
+    justify-content: center;
+}
+
+.reviews-layout:has(.reviews-empty) .reviews-empty {
+    text-align: center;
+}
+
+.reviews-layout:has(.reviews-empty) .review-form {
+    width: 100%;
+    max-width: 620px;
+    justify-self: center;
+}
+
 .reviews-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
