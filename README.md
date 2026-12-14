@@ -21,6 +21,7 @@ La estructura de base de datos está en `supabase/schema.sql`. Se ejecuta desde 
    ```
 
 3. La URL del proyecto y la clave pública `anon`/`publishable` se configuran en `js/supabase-config.js`. Nunca uses la clave `service_role` en el sitio.
-4. Inicia sesión en `/admin.html` y pulsa **Importar catálogo actual** para cargar los productos existentes. La importación se puede hacer una sola vez; la tienda sigue mostrando su catálogo estático hasta que existan productos en la base de datos.
+4. En Supabase, abre **Authentication → URL Configuration**. Configura **Site URL** como `https://itskefren.github.io/La-Fina/admin.html` y agrega esa misma dirección a **Redirect URLs** para que los enlaces de recuperación regresen al formulario correcto.
+5. Inicia sesión en `/admin.html` y pulsa **Importar catálogo actual** para cargar los productos existentes. La importación se puede hacer una sola vez; la tienda sigue mostrando su catálogo estático hasta que existan productos en la base de datos.
 
 El panel permite crear, editar y eliminar productos y administrar títulos y textos de la página principal. Las imágenes se gestionan pegando una URL pública.
