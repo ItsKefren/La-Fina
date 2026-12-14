@@ -2803,8 +2803,8 @@ a:focus-visible {
 
 .reviews-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.75fr);
-    gap: 38px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+    gap: 32px;
     align-items: start;
 }
 
