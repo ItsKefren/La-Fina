@@ -529,6 +529,7 @@ const cartOverlay = document.getElementById("cartOverlay");
 const cartItemsContainer = document.getElementById("cartItems");
 const cartCount = document.getElementById("cartCount");
 const cartTotal = document.getElementById("cartTotal");
+const clearCartButton = document.getElementById("clearCartButton");
 
 let cart = [];
 
@@ -601,6 +602,11 @@ function addToCart(product, price, presentation) {
 
 function renderCart() {
     if (!cartItemsContainer) return;
+
+    if (clearCartButton) {
+        clearCartButton.hidden = cart.length === 0;
+        clearCartButton.disabled = cart.length === 0;
+    }
 
     const totalQuantity = cart.reduce(
         (sum, item) => sum + item.quantity,
@@ -675,6 +681,14 @@ function renderCart() {
             </article>
         `;
     }).join("");
+}
+
+if (clearCartButton) {
+    clearCartButton.addEventListener("click", () => {
+        if (!cart.length || !window.confirm("¿Quieres vaciar el carrito y eliminar todos los artículos?")) return;
+        cart = [];
+        renderCart();
+    });
 }
 
 /* Evitar insertar texto como HTML */
