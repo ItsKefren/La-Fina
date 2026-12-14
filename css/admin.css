@@ -113,6 +113,8 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(140, 92, 61,
 .button-light { border-color: var(--border); background: var(--surface); color: var(--ink); }
 .button-light:hover { background: #f7efe2; }
 .full-width { width: 100%; margin-top: 22px; }
+.text-button { display: block; margin: 14px auto 0; padding: 6px; border: 0; background: transparent; color: var(--primary); font-weight: 700; }
+.text-button:hover { color: var(--primary-dark); text-decoration: underline; }
 .dashboard-heading, .panel-heading, .dialog-heading, .dialog-actions, .button-row {
     display: flex;
     align-items: center;

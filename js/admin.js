@@ -3,9 +3,13 @@
 document.addEventListener("DOMContentLoaded", () => {
     const config = window.LA_FINA_SUPABASE_CONFIG;
     const loginView = document.getElementById("loginView");
+    const passwordRecoveryView = document.getElementById("passwordRecoveryView");
     const dashboardView = document.getElementById("dashboardView");
     const loginForm = document.getElementById("loginForm");
+    const passwordResetRequestForm = document.getElementById("passwordResetRequestForm");
+    const passwordUpdateForm = document.getElementById("passwordUpdateForm");
     const loginMessage = document.getElementById("loginMessage");
+    const passwordUpdateMessage = document.getElementById("passwordUpdateMessage");
     const productsMessage = document.getElementById("productsMessage");
     const contentMessage = document.getElementById("contentMessage");
     const productDialog = document.getElementById("productDialog");
@@ -49,6 +53,13 @@ document.addEventListener("DOMContentLoaded", () => {
         element.className = `notice${type ? ` ${type}` : ""}`;
     }
 
+    function showPasswordRecovery() {
+        passwordRecoveryMode = true;
+        loginView.hidden = true;
+        dashboardView.hidden = true;
+        passwordRecoveryView.hidden = false;
+    }
+
     if (!window.supabase || !config?.url || !config?.anonKey) {
         loginForm.hidden = true;
         setMessage(loginMessage, "Configura la URL y la clave pública de Supabase en js/supabase-config.js para habilitar el panel.", "error");
@@ -56,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const client = window.supabase.createClient(config.url, config.anonKey);
+    let passwordRecoveryMode = false;
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -134,8 +146,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function showDashboard(session) {
+        if (passwordRecoveryMode) return;
         if (!session) {
             dashboardView.hidden = true;
+            passwordRecoveryView.hidden = true;
             loginView.hidden = false;
             return;
         }
@@ -185,6 +199,68 @@ document.addEventListener("DOMContentLoaded", () => {
         await showDashboard(data.session);
     });
 
+    document.getElementById("forgotPasswordButton").addEventListener("click", () => {
+        document.getElementById("resetEmail").value = document.getElementById("email").value;
+        loginForm.hidden = true;
+        document.getElementById("forgotPasswordButton").hidden = true;
+        passwordResetRequestForm.hidden = false;
+        setMessage(loginMessage, "");
+    });
+
+    document.getElementById("backToLoginButton").addEventListener("click", () => {
+        passwordResetRequestForm.hidden = true;
+        loginForm.hidden = false;
+        document.getElementById("forgotPasswordButton").hidden = false;
+        setMessage(loginMessage, "");
+    });
+
+    passwordResetRequestForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = document.getElementById("sendResetEmailButton");
+        button.disabled = true;
+        const email = document.getElementById("resetEmail").value.trim();
+        const redirectTo = new URL("admin.html", window.location.href).toString();
+        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+        button.disabled = false;
+        if (error) {
+            setMessage(loginMessage, `No se pudo enviar el enlace: ${error.message}`, "error");
+            return;
+        }
+        setMessage(loginMessage, "Si el correo está registrado, recibirás un enlace para cambiar la contraseña.", "success");
+    });
+
+    passwordUpdateForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const password = document.getElementById("newPassword").value;
+        const confirmation = document.getElementById("confirmPassword").value;
+        if (password !== confirmation) {
+            setMessage(passwordUpdateMessage, "Las contraseñas no coinciden.", "error");
+            return;
+        }
+
+        const button = document.getElementById("updatePasswordButton");
+        button.disabled = true;
+        const { data, error } = await client.auth.updateUser({ password });
+        button.disabled = false;
+        if (error) {
+            setMessage(passwordUpdateMessage, `No se pudo cambiar la contraseña: ${error.message}`, "error");
+            return;
+        }
+
+        passwordRecoveryMode = false;
+        passwordRecoveryView.hidden = true;
+        setMessage(loginMessage, "Contraseña actualizada. Ya puedes iniciar sesión.", "success");
+        await client.auth.signOut();
+        loginView.hidden = false;
+        loginForm.hidden = false;
+        document.getElementById("forgotPasswordButton").hidden = false;
+        passwordResetRequestForm.hidden = true;
+        document.getElementById("password").value = "";
+        document.getElementById("email").value = data.user.email || "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+    });
+
     document.getElementById("logoutButton").addEventListener("click", async () => {
         const { error } = await client.auth.signOut();
         if (error) {
@@ -195,9 +271,14 @@ document.addEventListener("DOMContentLoaded", () => {
         loginView.hidden = false;
     });
 
-    client.auth.onAuthStateChange((_event, session) => {
+    client.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+            showPasswordRecovery();
+            return;
+        }
         if (!session) {
             dashboardView.hidden = true;
+            passwordRecoveryView.hidden = true;
             loginView.hidden = false;
         }
     });
@@ -360,6 +441,15 @@ document.addEventListener("DOMContentLoaded", () => {
             setMessage(loginMessage, `No se pudo verificar la sesión: ${error.message}`, "error");
             return;
         }
-        if (data.session) showDashboard(data.session);
+        const hashParams = new URLSearchParams(window.location.hash.slice(1));
+        const searchParams = new URLSearchParams(window.location.search);
+        const recoveryError = hashParams.get("error_description") || searchParams.get("error_description");
+        if (recoveryError) {
+            setMessage(loginMessage, "El enlace no es válido o venció. Pulsa «Olvidé mi contraseña» para solicitar uno nuevo.", "error");
+        } else if (hashParams.get("type") === "recovery" || searchParams.get("type") === "recovery") {
+            showPasswordRecovery();
+        } else if (data.session) {
+            showDashboard(data.session);
+        }
     });
 });

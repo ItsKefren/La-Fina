@@ -35,7 +35,34 @@
                     <i class="fa-solid fa-right-to-bracket"></i> Ingresar
                 </button>
             </form>
+            <button class="text-button" type="button" id="forgotPasswordButton">Olvidé mi contraseña</button>
+            <form id="passwordResetRequestForm" hidden>
+                <p class="muted">Te enviaremos un enlace para crear una contraseña nueva.</p>
+                <label for="resetEmail">Correo electrónico</label>
+                <input id="resetEmail" name="email" type="email" autocomplete="email" required>
+                <button class="button button-primary full-width" type="submit" id="sendResetEmailButton">
+                    Enviarme el enlace
+                </button>
+                <button class="text-button" type="button" id="backToLoginButton">Volver a iniciar sesión</button>
+            </form>
             <p class="notice" id="loginMessage" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="login-card" id="passwordRecoveryView" aria-labelledby="passwordRecoveryTitle" hidden>
+            <div class="login-icon"><i class="fa-solid fa-key"></i></div>
+            <p class="eyebrow">RECUPERACIÓN DE CUENTA</p>
+            <h1 id="passwordRecoveryTitle">Crea una contraseña nueva</h1>
+            <p class="muted">Elige una contraseña segura para tu cuenta de administrador.</p>
+            <form id="passwordUpdateForm">
+                <label for="newPassword">Nueva contraseña</label>
+                <input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                <label for="confirmPassword">Confirma la nueva contraseña</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                <button class="button button-primary full-width" type="submit" id="updatePasswordButton">
+                    Guardar contraseña
+                </button>
+            </form>
+            <p class="notice" id="passwordUpdateMessage" role="status" aria-live="polite"></p>
         </section>
 
         <section class="dashboard" id="dashboardView" hidden>
