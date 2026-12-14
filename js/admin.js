@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const contentFields = document.getElementById("contentFields");
     const contentForm = document.getElementById("contentForm");
     let categories = [];
+    let products = [];
     const contentDefinitions = [
         ["top_message", "Mensaje superior", "Hecho con cariño, recién horneado para ti"],
         ["hero_eyebrow", "Frase sobre el título principal", "EL SABOR DE LO RECIÉN HORNEADO"],
@@ -119,6 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const prices = Array.isArray(product.prices) ? product.prices : [];
                 const categoryName = categories.find(category => category.slug === product.category)?.name || product.category;
                 return `<tr>
+                    <td>${product.display_order}</td>
                     <td><div class="product-cell">${image ? `<img src="${escapeHTML(image)}" alt="">` : `<span class="brand-icon"><i class="fa-solid fa-bread-slice"></i></span>`}
                         <span><strong>${escapeHTML(product.name)}</strong><small>${escapeHTML(product.description)}</small></span></div></td>
                     <td>${escapeHTML(categoryName)}</td>
@@ -129,18 +131,20 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div></td>
                 </tr>`;
             }).join("")
-            : `<tr><td colspan="4">Aún no hay productos. Importa el catálogo actual o agrega un producto.</td></tr>`;
+            : `<tr><td colspan="5">Aún no hay productos. Importa el catálogo actual o agrega un producto.</td></tr>`;
     }
 
     async function loadProducts() {
         const { data, error } = await client
             .from("store_products")
-            .select("id,name,description,category,image_url,prices,price_labels")
+            .select("id,name,description,category,image_url,prices,price_labels,display_order,created_at")
+            .order("display_order", { ascending: true })
             .order("created_at", { ascending: true });
         if (error) {
             setMessage(productsMessage, `No se pudieron cargar los productos: ${error.message}`, "error");
             return;
         }
+        products = data;
         renderProducts(data);
     }
 
@@ -434,6 +438,9 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("productName").value = product?.name || "";
         document.getElementById("productDescription").value = product?.description || "";
         document.getElementById("productCategory").value = product?.category || categories[0].slug;
+        const positionInput = document.getElementById("productPosition");
+        positionInput.max = String(products.length + (product ? 0 : 1));
+        positionInput.value = String(product?.display_order || products.length + 1);
         document.getElementById("productPrices").value = product?.prices?.join(", ") || "";
         document.getElementById("productPriceLabels").value = JSON.stringify(product?.price_labels || []);
         document.getElementById("productImage").value = product?.image_url || "";
@@ -459,7 +466,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             openProductForm(data);
         } else if (window.confirm("¿Eliminar este producto del catálogo?")) {
-            const { error } = await client.from("store_products").delete().eq("id", deleteButton.dataset.delete);
+            const { error } = await client.rpc("delete_store_product", {
+                p_product_id: deleteButton.dataset.delete
+            });
             if (error) {
                 setMessage(productsMessage, `No se pudo eliminar: ${error.message}`, "error");
                 return;
@@ -481,6 +490,14 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        const productId = document.getElementById("productId").value;
+        const position = Number(document.getElementById("productPosition").value);
+        const productCount = products.length + (productId ? 0 : 1);
+        if (!Number.isInteger(position) || position < 1 || position > productCount) {
+            setMessage(document.getElementById("productFormMessage"), `La posición debe estar entre 1 y ${productCount}.`, "error");
+            return;
+        }
+
         const product = {
             name: document.getElementById("productName").value.trim(),
             description: document.getElementById("productDescription").value.trim(),
@@ -493,15 +510,33 @@ document.addEventListener("DOMContentLoaded", () => {
             image_url: document.getElementById("productImage").value.trim() || null
         };
         if (!product.price_labels.some(Boolean)) product.price_labels = [];
-        const productId = document.getElementById("productId").value;
         saveButton.disabled = true;
-        const query = productId
-            ? client.from("store_products").update(product).eq("id", productId)
-            : client.from("store_products").insert(product);
-        const { error } = await query;
+        let savedProductId = productId;
+        let saveError;
+        if (productId) {
+            const { error } = await client.from("store_products").update(product).eq("id", productId);
+            saveError = error;
+        } else {
+            const { data, error } = await client.from("store_products")
+                .insert({ ...product, display_order: products.length + 1 })
+                .select("id")
+                .single();
+            saveError = error;
+            savedProductId = data?.id || "";
+        }
         saveButton.disabled = false;
-        if (error) {
-            setMessage(document.getElementById("productFormMessage"), `No se pudo guardar: ${error.message}`, "error");
+        if (saveError) {
+            setMessage(document.getElementById("productFormMessage"), `No se pudo guardar: ${saveError.message}`, "error");
+            return;
+        }
+
+        const { error: positionError } = await client.rpc("move_store_product", {
+            p_product_id: savedProductId,
+            p_position: position
+        });
+        if (positionError) {
+            setMessage(document.getElementById("productFormMessage"), `El producto se guardó, pero no se pudo cambiar su posición: ${positionError.message}`, "error");
+            await loadProducts();
             return;
         }
 
@@ -542,7 +577,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 setMessage(productsMessage, "Importación cancelada.");
                 return;
             }
-            const { error } = await client.from("store_products").insert(products);
+            const orderedProducts = products.map((product, index) => ({
+                ...product,
+                display_order: count + index + 1
+            }));
+            const { error } = await client.from("store_products").insert(orderedProducts);
             if (error) throw error;
             setMessage(productsMessage, `Se importaron ${products.length} productos.`, "success");
             await loadProducts();
