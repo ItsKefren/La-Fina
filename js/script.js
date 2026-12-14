@@ -242,14 +242,10 @@ document.addEventListener("DOMContentLoaded", () => {
             "[data-filter]"
         );
 
-        const productCards = productsGrid.querySelectorAll(
-            ".product-card"
-        );
-
 /** @param {string} category */
         function filterProducts(category) {
 
-            productCards.forEach(card => {
+            productsGrid.querySelectorAll(".product-card").forEach(card => {
 
                 const productCategory = card.dataset.category;
 
@@ -730,10 +726,6 @@ if (cartItemsContainer) {
    13. PRODUCTOS Y PRESENTACIONES
 ===================================================== */
 
-const productCards = document.querySelectorAll(
-    "#productsGrid .product-card"
-);
-
 // Determinar el tamaño según el precio.
 function getSizeLabel(price) {
     if (price === 500) return "Pequeño";
@@ -741,46 +733,126 @@ function getSizeLabel(price) {
     return "Grande";
 }
 
-productCards.forEach(card => {
-    const productName = card.querySelector("h3")?.textContent.trim();
-    const priceContainer = card.querySelector(".product-prices");
-
-    if (!productName || !priceContainer) return;
-
-    const originalPrices = priceContainer.querySelectorAll("span");
-
-    originalPrices.forEach(priceElement => {
+function prepareStaticPriceButtons() {
+    document.querySelectorAll("#productsGrid .product-prices span").forEach(priceElement => {
         const originalText = priceElement.textContent.trim();
         const price = Number(originalText.replace(/\D/g, ""));
-
         if (!price) return;
 
         let presentation = getSizeLabel(price);
-
-        // Conservar la variante de aliñados con queso salado.
         if (/con queso salado/i.test(originalText)) {
             presentation = `Con queso salado · ${presentation}`;
         }
 
         const priceButton = document.createElement("button");
-
         priceButton.type = "button";
         priceButton.className = "price-option";
-        priceButton.textContent =
-            `${presentation} · ${formatCOP(price)}`;
-
-        priceButton.addEventListener("click", () => {
-            addToCart(productName, price, presentation);
-
-            priceButton.classList.add("selected");
-
-            setTimeout(() => {
-                priceButton.classList.remove("selected");
-            }, 500);
-        });
-
+        priceButton.dataset.price = String(price);
+        priceButton.dataset.presentation = presentation;
+        priceButton.textContent = `${presentation} · ${formatCOP(price)}`;
         priceElement.replaceWith(priceButton);
     });
+}
+
+prepareStaticPriceButtons();
+
+if (productsGrid) {
+    productsGrid.addEventListener("click", event => {
+        const priceButton = event.target.closest(".price-option");
+        if (!priceButton) return;
+
+        const card = priceButton.closest(".product-card");
+        const productName = card?.querySelector("h3")?.textContent.trim();
+        const price = Number(priceButton.dataset.price);
+        const presentation = priceButton.dataset.presentation || getSizeLabel(price);
+        if (!productName || !Number.isInteger(price) || price <= 0) return;
+
+        addToCart(productName, price, presentation);
+        priceButton.classList.add("selected");
+        setTimeout(() => priceButton.classList.remove("selected"), 500);
+    });
+}
+
+function renderSupabaseProducts(products) {
+    const categoryLabels = {
+        "panes-dulces": "Pan Dulce",
+        "panes-salados": "Pan Salado",
+        "dulces-pasteles": "Dulce"
+    };
+
+    productsGrid.innerHTML = products.map(product => {
+        let imageUrl = "";
+        try {
+            const parsedImageUrl = new URL(product.image_url);
+            if (["http:", "https:"].includes(parsedImageUrl.protocol)) {
+                imageUrl = parsedImageUrl.href;
+            }
+        } catch {
+            imageUrl = "";
+        }
+
+        const prices = Array.isArray(product.prices) ? product.prices : [];
+        const labels = Array.isArray(product.price_labels) ? product.price_labels : [];
+        const priceButtons = prices
+            .map((price, index) => {
+                if (!Number.isInteger(price) || price <= 0) return "";
+                const basePresentation = getSizeLabel(price);
+                const presentation = labels[index]
+                    ? `${labels[index]} · ${basePresentation}`
+                    : basePresentation;
+                return `<button type="button" class="price-option" data-price="${price}" data-presentation="${escapeHTML(presentation)}">${escapeHTML(presentation)} · ${formatCOP(price)}</button>`;
+            }).join("");
+
+        return `<article class="product-card is-visible" data-category="${escapeHTML(product.category)}">
+            <div class="product-image">
+                ${imageUrl ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async">` : ""}
+                <span class="product-tag">${escapeHTML(categoryLabels[product.category] || product.category)}</span>
+            </div>
+            <div class="product-info">
+                <h3>${escapeHTML(product.name)}</h3>
+                <p>${escapeHTML(product.description)}</p>
+                <div class="product-prices">${priceButtons}</div>
+            </div>
+        </article>`;
+    }).join("");
+
+    if (categoryFilters) {
+        const activeFilter = categoryFilters.querySelector("[data-filter].active")?.dataset.filter || "todos";
+        productsGrid.querySelectorAll(".product-card").forEach(card => {
+            card.hidden = activeFilter !== "todos" && card.dataset.category !== activeFilter;
+        });
+    }
+}
+
+async function loadManagedContent() {
+    const config = window.LA_FINA_SUPABASE_CONFIG;
+    if (!window.supabase || !config?.url || !config?.anonKey) return;
+
+    const client = window.supabase.createClient(config.url, config.anonKey);
+    const [contentResult, productsResult] = await Promise.all([
+        client.from("site_content").select("key,value"),
+        client.from("products").select("name,description,category,image_url,prices,price_labels").order("created_at", { ascending: true })
+    ]);
+
+    if (contentResult.error) {
+        console.warn("No se pudieron cargar los textos administrables:", contentResult.error.message);
+    } else {
+        contentResult.data.forEach(({ key, value }) => {
+            document.querySelectorAll(`[data-content-key="${CSS.escape(key)}"]`).forEach(element => {
+                element.textContent = value;
+            });
+        });
+    }
+
+    if (productsResult.error) {
+        console.warn("No se pudo cargar el catálogo de Supabase:", productsResult.error.message);
+    } else if (productsResult.data.length) {
+        renderSupabaseProducts(productsResult.data);
+    }
+}
+
+loadManagedContent().catch(error => {
+    console.warn("No se pudo sincronizar el contenido administrable:", error.message);
 });
 
 

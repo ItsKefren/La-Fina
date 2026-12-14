@@ -1,0 +1,365 @@
+"use strict";
+
+document.addEventListener("DOMContentLoaded", () => {
+    const config = window.LA_FINA_SUPABASE_CONFIG;
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const loginForm = document.getElementById("loginForm");
+    const loginMessage = document.getElementById("loginMessage");
+    const productsMessage = document.getElementById("productsMessage");
+    const contentMessage = document.getElementById("contentMessage");
+    const productDialog = document.getElementById("productDialog");
+    const productForm = document.getElementById("productForm");
+    const productsTable = document.getElementById("productsTable");
+    const contentFields = document.getElementById("contentFields");
+    const contentForm = document.getElementById("contentForm");
+    const contentDefinitions = [
+        ["top_message", "Mensaje superior", "Hecho con cariño, recién horneado para ti"],
+        ["hero_eyebrow", "Frase sobre el título principal", "EL SABOR DE LO RECIÉN HORNEADO"],
+        ["hero_title_accent", "Título principal", "algo delicioso."],
+        ["hero_description", "Descripción de portada", "En Panadería La Fina encontrarás ese sabor especial que convierte cualquier momento en algo delicioso."],
+        ["hero_note", "Nota de portada", "Preparado con cariño para ti"],
+        ["feature_variety_title", "Beneficio: título de variedad", "Variedad"],
+        ["feature_variety_text", "Beneficio: texto de variedad", "Productos para todos los gustos."],
+        ["feature_tradition_title", "Beneficio: título de tradición", "Tradición"],
+        ["feature_tradition_text", "Beneficio: texto de tradición", "El sabor que siempre provoca volver."],
+        ["feature_prices_title", "Beneficio: título de precios", "Buenos precios"],
+        ["feature_prices_text", "Beneficio: texto de precios", "Delicias para diferentes presupuestos."],
+        ["catalog_title_accent", "Título del catálogo", "del horno"],
+        ["catalog_description", "Descripción del catálogo", "Explora nuestra variedad de panes y productos. ¡Seguro encontrarás tu favorito!"],
+        ["special_title_accent", "Título de sección especial", "grandes sabores."],
+        ["special_description", "Descripción de sección especial", "Encuentra ese pan o dulce que hace especial cualquier momento del día."],
+        ["drinks_title_accent", "Título de bebidas", "beber"],
+        ["drinks_description", "Descripción de bebidas", "Estamos preparando esta sección para ofrecerte más opciones."],
+        ["drinks_note", "Texto de bebidas", "Próximamente encontrarás aquí nuestras bebidas para acompañar tus productos favoritos."],
+        ["about_title_accent", "Título de nosotros", "bien hecho."],
+        ["about_description", "Descripción de nosotros", "En Panadería La Fina nos encanta compartir productos deliciosos para acompañar tus días. Queremos que encuentres variedad, buenos precios y ese sabor que siempre provoca volver."],
+        ["about_note", "Texto final de nosotros", "Te esperamos para que descubras tus favoritos."],
+        ["contact_title_accent", "Título de contacto", "algo delicioso?"],
+        ["contact_description", "Descripción de contacto", "Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!"]
+    ].map(([key, label, value]) => ({ key, label, value }));
+    const categoryLabels = {
+        "panes-dulces": "Panes dulces",
+        "panes-salados": "Panes salados",
+        "dulces-pasteles": "Dulces y pasteles"
+    };
+
+    function setMessage(element, message, type) {
+        element.textContent = message;
+        element.className = `notice${type ? ` ${type}` : ""}`;
+    }
+
+    if (!window.supabase || !config?.url || !config?.anonKey) {
+        loginForm.hidden = true;
+        setMessage(loginMessage, "Configura la URL y la clave pública de Supabase en js/supabase-config.js para habilitar el panel.", "error");
+        return;
+    }
+
+    const client = window.supabase.createClient(config.url, config.anonKey);
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        })[character]);
+    }
+
+    function formatCOP(value) {
+        return new Intl.NumberFormat("es-CO", {
+            style: "currency",
+            currency: "COP",
+            maximumFractionDigits: 0
+        }).format(value);
+    }
+
+    function safeImageUrl(value) {
+        try {
+            const url = new URL(value);
+            return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+        } catch {
+            return "";
+        }
+    }
+
+    function renderContentFields(values) {
+        contentFields.innerHTML = contentDefinitions.map(field => `
+            <div class="content-field">
+                <label for="content-${field.key}">${escapeHTML(field.label)}</label>
+                <textarea id="content-${field.key}" name="${field.key}" rows="2" maxlength="1000" required>${escapeHTML(values[field.key] ?? field.value)}</textarea>
+            </div>
+        `).join("");
+    }
+
+    async function loadContent() {
+        const defaults = contentDefinitions.map(({ key, label, value }) => ({ key, label, value }));
+        const { error: seedError } = await client
+            .from("site_content")
+            .upsert(defaults, { onConflict: "key", ignoreDuplicates: true });
+        if (seedError) throw seedError;
+
+        const { data, error } = await client.from("site_content").select("key,value").order("key");
+        if (error) throw error;
+        const values = Object.fromEntries(data.map(row => [row.key, row.value]));
+        renderContentFields(values);
+    }
+
+    function renderProducts(products) {
+        productsTable.innerHTML = products.length
+            ? products.map(product => {
+                const image = safeImageUrl(product.image_url);
+                const prices = Array.isArray(product.prices) ? product.prices : [];
+                return `<tr>
+                    <td><div class="product-cell">${image ? `<img src="${escapeHTML(image)}" alt="">` : `<span class="brand-icon"><i class="fa-solid fa-bread-slice"></i></span>`}
+                        <span><strong>${escapeHTML(product.name)}</strong><small>${escapeHTML(product.description)}</small></span></div></td>
+                    <td>${escapeHTML(categoryLabels[product.category] || product.category)}</td>
+                    <td>${prices.map(formatCOP).join(" · ")}</td>
+                    <td><div class="row-actions">
+                        <button class="button button-light" type="button" data-edit="${product.id}"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="button button-danger" type="button" data-delete="${product.id}" aria-label="Eliminar ${escapeHTML(product.name)}"><i class="fa-solid fa-trash"></i></button>
+                    </div></td>
+                </tr>`;
+            }).join("")
+            : `<tr><td colspan="4">Aún no hay productos. Importa el catálogo actual o agrega un producto.</td></tr>`;
+    }
+
+    async function loadProducts() {
+        const { data, error } = await client
+            .from("products")
+            .select("id,name,description,category,image_url,prices,price_labels")
+            .order("created_at", { ascending: true });
+        if (error) {
+            setMessage(productsMessage, `No se pudieron cargar los productos: ${error.message}`, "error");
+            return;
+        }
+        renderProducts(data);
+    }
+
+    async function showDashboard(session) {
+        if (!session) {
+            dashboardView.hidden = true;
+            loginView.hidden = false;
+            return;
+        }
+
+        const { data: admin, error: adminError } = await client
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+
+        if (adminError) {
+            setMessage(loginMessage, "No se pudo verificar el permiso de administrador. Revisa las políticas de Supabase.", "error");
+            return;
+        }
+        if (!admin) {
+            await client.auth.signOut();
+            setMessage(loginMessage, "Esta cuenta no tiene permisos de administrador.", "error");
+            return;
+        }
+
+        loginView.hidden = true;
+        dashboardView.hidden = false;
+        const [productsResult, contentResult] = await Promise.allSettled([loadProducts(), loadContent()]);
+        if (productsResult.status === "rejected") {
+            setMessage(productsMessage, `No se pudieron cargar los productos: ${productsResult.reason.message}`, "error");
+        }
+        if (contentResult.status === "rejected") {
+            setMessage(contentMessage, `No se pudieron cargar los textos: ${contentResult.reason.message}`, "error");
+        }
+    }
+
+    loginForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = document.getElementById("loginButton");
+        button.disabled = true;
+        setMessage(loginMessage, "Ingresando…");
+        const formData = new FormData(loginForm);
+        const { data, error } = await client.auth.signInWithPassword({
+            email: formData.get("email"),
+            password: formData.get("password")
+        });
+        button.disabled = false;
+        if (error) {
+            setMessage(loginMessage, error.message, "error");
+            return;
+        }
+        await showDashboard(data.session);
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+        const { error } = await client.auth.signOut();
+        if (error) {
+            setMessage(productsMessage, `No se pudo cerrar sesión: ${error.message}`, "error");
+            return;
+        }
+        dashboardView.hidden = true;
+        loginView.hidden = false;
+    });
+
+    client.auth.onAuthStateChange((_event, session) => {
+        if (!session) {
+            dashboardView.hidden = true;
+            loginView.hidden = false;
+        }
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+            document.querySelectorAll(".tab").forEach(item => {
+                const selected = item === tab;
+                item.classList.toggle("active", selected);
+                item.setAttribute("aria-selected", String(selected));
+            });
+            document.querySelectorAll(".panel").forEach(panel => {
+                panel.hidden = panel.id !== tab.dataset.tab;
+            });
+        });
+    });
+
+    function openProductForm(product) {
+        productForm.reset();
+        document.getElementById("productId").value = product?.id || "";
+        document.getElementById("productName").value = product?.name || "";
+        document.getElementById("productDescription").value = product?.description || "";
+        document.getElementById("productCategory").value = product?.category || "panes-dulces";
+        document.getElementById("productPrices").value = product?.prices?.join(", ") || "";
+        document.getElementById("productPriceLabels").value = JSON.stringify(product?.price_labels || []);
+        document.getElementById("productImage").value = product?.image_url || "";
+        document.getElementById("productDialogTitle").textContent = product ? "Editar producto" : "Agregar producto";
+        setMessage(document.getElementById("productFormMessage"), "");
+        productDialog.showModal();
+    }
+
+    document.getElementById("newProductButton").addEventListener("click", () => openProductForm());
+    document.getElementById("closeProductDialog").addEventListener("click", () => productDialog.close());
+    document.getElementById("cancelProduct").addEventListener("click", () => productDialog.close());
+
+    productsTable.addEventListener("click", async event => {
+        const editButton = event.target.closest("[data-edit]");
+        const deleteButton = event.target.closest("[data-delete]");
+        if (!editButton && !deleteButton) return;
+
+        if (editButton) {
+            const { data, error } = await client.from("products").select("*").eq("id", editButton.dataset.edit).single();
+            if (error) {
+                setMessage(productsMessage, `No se pudo abrir el producto: ${error.message}`, "error");
+                return;
+            }
+            openProductForm(data);
+        } else if (window.confirm("¿Eliminar este producto del catálogo?")) {
+            const { error } = await client.from("products").delete().eq("id", deleteButton.dataset.delete);
+            if (error) {
+                setMessage(productsMessage, `No se pudo eliminar: ${error.message}`, "error");
+                return;
+            }
+            setMessage(productsMessage, "Producto eliminado.", "success");
+            await loadProducts();
+        }
+    });
+
+    productForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const saveButton = document.getElementById("saveProductButton");
+        const prices = document.getElementById("productPrices").value
+            .split(",")
+            .map(value => Number(value.trim().replace(/\D/g, "")))
+            .filter(value => Number.isInteger(value) && value > 0);
+        if (!prices.length) {
+            setMessage(document.getElementById("productFormMessage"), "Ingresa al menos un precio mayor que cero.", "error");
+            return;
+        }
+
+        const product = {
+            name: document.getElementById("productName").value.trim(),
+            description: document.getElementById("productDescription").value.trim(),
+            category: document.getElementById("productCategory").value,
+            prices,
+            price_labels: prices.map((_, index) => {
+                const labels = JSON.parse(document.getElementById("productPriceLabels").value || "[]");
+                return labels[index] || "";
+            }),
+            image_url: document.getElementById("productImage").value.trim() || null
+        };
+        if (!product.price_labels.some(Boolean)) product.price_labels = [];
+        const productId = document.getElementById("productId").value;
+        saveButton.disabled = true;
+        const query = productId
+            ? client.from("products").update(product).eq("id", productId)
+            : client.from("products").insert(product);
+        const { error } = await query;
+        saveButton.disabled = false;
+        if (error) {
+            setMessage(document.getElementById("productFormMessage"), `No se pudo guardar: ${error.message}`, "error");
+            return;
+        }
+
+        productDialog.close();
+        setMessage(productsMessage, productId ? "Producto actualizado." : "Producto agregado.", "success");
+        await loadProducts();
+    });
+
+    document.getElementById("importProductsButton").addEventListener("click", async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        setMessage(productsMessage, "Importando el catálogo actual…");
+        try {
+            const response = await fetch("index.html", { cache: "no-store" });
+            if (!response.ok) throw new Error("No se pudo leer index.html desde el sitio publicado.");
+            const page = new DOMParser().parseFromString(await response.text(), "text/html");
+            const products = [...page.querySelectorAll("#productsGrid .product-card")].map(card => {
+                const priceOptions = [...card.querySelectorAll(".product-prices span")]
+                    .map(element => ({
+                        price: Number(element.textContent.replace(/\D/g, "")),
+                        label: element.textContent.replace(/\$?[\d.,]+/g, "").trim()
+                    }))
+                    .filter(option => Number.isInteger(option.price) && option.price > 0);
+                return {
+                    name: card.querySelector("h3")?.textContent.trim(),
+                    description: card.querySelector(".product-info > p")?.textContent.trim() || "",
+                    category: card.dataset.category,
+                    image_url: card.querySelector(".product-image img")?.getAttribute("src") || null,
+                    prices: priceOptions.map(option => option.price),
+                    price_labels: priceOptions.map(option => option.label)
+                };
+            }).filter(product => product.name && product.prices.length);
+            if (!products.length) throw new Error("No se encontraron productos para importar.");
+
+            const { count, error: countError } = await client.from("products").select("id", { count: "exact", head: true });
+            if (countError) throw countError;
+            if (count > 0 && !window.confirm(`Ya hay ${count} productos en la base de datos. ¿Agregar también los ${products.length} del catálogo actual?`)) {
+                setMessage(productsMessage, "Importación cancelada.");
+                return;
+            }
+            const { error } = await client.from("products").insert(products);
+            if (error) throw error;
+            setMessage(productsMessage, `Se importaron ${products.length} productos.`, "success");
+            await loadProducts();
+        } catch (error) {
+            setMessage(productsMessage, `No se pudo importar el catálogo: ${error.message}`, "error");
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    contentForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const saveButton = document.getElementById("saveContentButton");
+        const values = new FormData(contentForm);
+        const rows = contentDefinitions.map(({ key, label }) => ({ key, label, value: values.get(key).toString().trim() }));
+        saveButton.disabled = true;
+        const { error } = await client.from("site_content").upsert(rows, { onConflict: "key" });
+        saveButton.disabled = false;
+        if (error) {
+            setMessage(contentMessage, `No se pudieron guardar los textos: ${error.message}`, "error");
+            return;
+        }
+        setMessage(contentMessage, "Textos guardados. Se verán en la página al actualizarla.", "success");
+    });
+
+    client.auth.getSession().then(({ data, error }) => {
+        if (error) {
+            setMessage(loginMessage, `No se pudo verificar la sesión: ${error.message}`, "error");
+            return;
+        }
+        if (data.session) showDashboard(data.session);
+    });
+});
