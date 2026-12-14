@@ -100,6 +100,15 @@ create table if not exists public.store_reviews (
     )
 );
 
+alter table public.store_reviews
+    drop constraint if exists store_reviews_no_profanity_check;
+
+alter table public.store_reviews
+    add constraint store_reviews_no_profanity_check
+    check (
+        review_text !~* '(^|[^[:alnum:]])(hijue[[:space:][:punct:]]*put[ao]s?|hijo[[:space:]]+de[[:space:]]+put[ao]s?|mal[[:space:][:punct:]]*parid[oa]s?|mal[[:space:][:punct:]]*pario|h[[:space:][:punct:]]*p|h[[:space:][:punct:]]*d[[:space:][:punct:]]*p|put[ao]s?|gonorrea|maric[ao]s?|idiot[ao]s?|imb[eé]cil(es)?|est[uú]pid[oa]s?|pendej[oa]s?|babos[oa]s?|bobot[ao]s?|malnacid[oa]s?|mierd[ae]|care[[:space:][:punct:]]*chimba|care[[:space:][:punct:]]*verga|verga|fuck(er)?|shit)([^[:alnum:]]|$)'
+    );
+
 create or replace function public.is_admin()
 returns boolean
 language sql
