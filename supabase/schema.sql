@@ -30,8 +30,41 @@ create table if not exists public.store_products (
     price_labels text[] not null default '{}'
         check (cardinality(price_labels) = 0 or cardinality(price_labels) = cardinality(prices)),
     display_order integer not null default 0 check (display_order >= 0),
+    is_available boolean not null default true,
+    is_featured boolean not null default false,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
+);
+
+create table if not exists public.store_promotions (
+    id uuid primary key default gen_random_uuid(),
+    name text not null check (char_length(name) between 1 and 100),
+    description text not null check (char_length(description) <= 500),
+    image_url text,
+    prices integer[] not null check (
+        cardinality(prices) > 0
+        and array_position(prices, null) is null
+        and 0 < all(prices)
+    ),
+    price_labels text[] not null default '{}'
+        check (cardinality(price_labels) = 0 or cardinality(price_labels) = cardinality(prices)),
+    is_active boolean not null default true,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists public.store_reviews (
+    id uuid primary key default gen_random_uuid(),
+    display_name text,
+    is_anonymous boolean not null default false,
+    rating smallint not null check (rating between 1 and 5),
+    review_text text not null check (char_length(trim(review_text)) between 5 and 600),
+    is_approved boolean not null default false,
+    created_at timestamptz not null default now(),
+    check (
+        (is_anonymous and display_name is null)
+        or (not is_anonymous and display_name is not null and char_length(trim(display_name)) between 1 and 60)
+    )
 );
 
 create table if not exists public.site_content (
@@ -162,13 +195,18 @@ grant execute on function public.delete_store_product(uuid) to authenticated;
 alter table public.admin_users enable row level security;
 alter table public.store_categories enable row level security;
 alter table public.store_products enable row level security;
+alter table public.store_promotions enable row level security;
+alter table public.store_reviews enable row level security;
 alter table public.site_content enable row level security;
 
 grant select on public.admin_users to authenticated;
 grant select on public.store_categories to anon, authenticated;
 grant insert, update, delete on public.store_categories to authenticated;
-grant select on public.store_products, public.site_content to anon, authenticated;
+grant select on public.store_products, public.store_promotions, public.store_reviews, public.site_content to anon, authenticated;
 grant insert, update, delete on public.store_products, public.site_content to authenticated;
+grant insert, update, delete on public.store_promotions to authenticated;
+grant insert on public.store_reviews to anon, authenticated;
+grant insert, update, delete on public.store_reviews to authenticated;
 
 drop policy if exists "Admins can read their own role" on public.admin_users;
 create policy "Admins can read their own role"
@@ -194,6 +232,63 @@ create policy "Admins can update store categories"
 drop policy if exists "Admins can delete store categories" on public.store_categories;
 create policy "Admins can delete store categories"
     on public.store_categories for delete to authenticated
+    using ((select public.is_admin()));
+
+drop policy if exists "Admins can read all store promotions" on public.store_promotions;
+create policy "Admins can read all store promotions"
+    on public.store_promotions for select to authenticated
+    using ((select public.is_admin()));
+
+drop policy if exists "Active store promotions are public" on public.store_promotions;
+create policy "Active store promotions are public"
+    on public.store_promotions for select to anon, authenticated
+    using (is_active);
+
+drop policy if exists "Admins can insert store promotions" on public.store_promotions;
+create policy "Admins can insert store promotions"
+    on public.store_promotions for insert to authenticated
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can update store promotions" on public.store_promotions;
+create policy "Admins can update store promotions"
+    on public.store_promotions for update to authenticated
+    using ((select public.is_admin()))
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can delete store promotions" on public.store_promotions;
+create policy "Admins can delete store promotions"
+    on public.store_promotions for delete to authenticated
+    using ((select public.is_admin()));
+
+drop policy if exists "Approved store reviews are public" on public.store_reviews;
+create policy "Approved store reviews are public"
+    on public.store_reviews for select to anon, authenticated
+    using (is_approved);
+
+drop policy if exists "Admins can read all store reviews" on public.store_reviews;
+create policy "Admins can read all store reviews"
+    on public.store_reviews for select to authenticated
+    using ((select public.is_admin()));
+
+drop policy if exists "Visitors can submit pending reviews" on public.store_reviews;
+create policy "Visitors can submit pending reviews"
+    on public.store_reviews for insert to anon, authenticated
+    with check (not is_approved);
+
+drop policy if exists "Admins can insert store reviews" on public.store_reviews;
+create policy "Admins can insert store reviews"
+    on public.store_reviews for insert to authenticated
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can update store reviews" on public.store_reviews;
+create policy "Admins can update store reviews"
+    on public.store_reviews for update to authenticated
+    using ((select public.is_admin()))
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can delete store reviews" on public.store_reviews;
+create policy "Admins can delete store reviews"
+    on public.store_reviews for delete to authenticated
     using ((select public.is_admin()));
 
 drop policy if exists "Store products are public" on public.store_products;

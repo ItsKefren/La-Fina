@@ -12,16 +12,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const passwordUpdateMessage = document.getElementById("passwordUpdateMessage");
     const productsMessage = document.getElementById("productsMessage");
     const categoriesMessage = document.getElementById("categoriesMessage");
+    const promotionsMessage = document.getElementById("promotionsMessage");
+    const reviewsMessage = document.getElementById("reviewsMessage");
     const contentMessage = document.getElementById("contentMessage");
     const productDialog = document.getElementById("productDialog");
     const productForm = document.getElementById("productForm");
     const productsTable = document.getElementById("productsTable");
     const categoriesTable = document.getElementById("categoriesTable");
+    const promotionsTable = document.getElementById("promotionsTable");
+    const promotionDialog = document.getElementById("promotionDialog");
+    const promotionForm = document.getElementById("promotionForm");
+    const reviewsTable = document.getElementById("reviewsTable");
+    const reviewDialog = document.getElementById("reviewDialog");
+    const reviewFormAdmin = document.getElementById("reviewFormAdmin");
     const categoryForm = document.getElementById("categoryForm");
     const contentFields = document.getElementById("contentFields");
     const contentForm = document.getElementById("contentForm");
     let categories = [];
     let products = [];
+    let promotions = [];
+    let reviews = [];
     const contentGroups = [
         {
             title: "Barra superior",
@@ -83,7 +93,9 @@ document.addEventListener("DOMContentLoaded", () => {
             title: "Contacto",
             fields: [
                 ["contact_title_accent", "Parte final resaltada del título", "algo delicioso?", "Cambia solo esta frase; “¿Se te antojó” permanece fija."],
-                ["contact_description", "Descripción de contacto", "Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!", "Aparece debajo del título de contacto."]
+                ["contact_description", "Descripción de contacto", "Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!", "Aparece debajo del título de contacto."],
+                ["business_address", "Dirección del local", "CL 1B CR 8 6 Martínez, Cereté", "También se usa para abrir la búsqueda de Google Maps."],
+                ["business_hours", "Horario de atención", "Lunes a sábado: 6:30 a. m. - 9:30 p. m.\nDomingos: 8:00 a. m. - 9:30 p. m.", "Usa una línea por cada horario; los saltos de línea se conservan."]
             ]
         }
     ];
@@ -173,7 +185,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 return `<tr>
                     <td>${product.display_order}</td>
                     <td><div class="product-cell">${image ? `<img src="${escapeHTML(image)}" alt="">` : `<span class="brand-icon"><i class="fa-solid fa-bread-slice"></i></span>`}
-                        <span><strong>${escapeHTML(product.name)}</strong><small>${escapeHTML(product.description)}</small></span></div></td>
+                        <span><strong>${escapeHTML(product.name)}</strong><small>${escapeHTML(product.description)}</small>
+                            <small class="product-admin-flags">${product.is_available !== false ? "Disponible" : "Agotado"}${product.is_featured ? " · Recomendado" : ""}</small>
+                        </span></div></td>
                     <td>${escapeHTML(categoryName)}</td>
                     <td>${prices.map(formatCOP).join(" · ")}</td>
                     <td><div class="row-actions">
@@ -188,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadProducts() {
         const { data, error } = await client
             .from("store_products")
-            .select("id,name,description,category,image_url,prices,price_labels,display_order,created_at")
+            .select("id,name,description,category,image_url,prices,price_labels,display_order,is_available,is_featured,created_at")
             .order("display_order", { ascending: true })
             .order("created_at", { ascending: true });
         if (error) {
@@ -197,6 +211,73 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         products = data;
         renderProducts(data);
+    }
+
+    function renderPromotions() {
+        promotionsTable.innerHTML = promotions.length
+            ? promotions.map(promotion => {
+                const image = safeImageUrl(promotion.image_url);
+                const prices = Array.isArray(promotion.prices) ? promotion.prices : [];
+                return `<tr>
+                    <td><div class="product-cell">${image ? `<img src="${escapeHTML(image)}" alt="">` : `<span class="brand-icon"><i class="fa-solid fa-bullhorn"></i></span>`}
+                        <span><strong>${escapeHTML(promotion.name)}</strong><small>${escapeHTML(promotion.description)}</small></span></div></td>
+                    <td>${prices.map(formatCOP).join(" · ")}</td>
+                    <td><span class="admin-status ${promotion.is_active ? "is-active" : "is-inactive"}">${promotion.is_active ? "Publicada" : "Oculta"}</span></td>
+                    <td><div class="row-actions">
+                        <button class="button button-light" type="button" data-edit-promotion="${promotion.id}"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="button button-danger" type="button" data-delete-promotion="${promotion.id}" aria-label="Eliminar ${escapeHTML(promotion.name)}"><i class="fa-solid fa-trash"></i></button>
+                    </div></td>
+                </tr>`;
+            }).join("")
+            : `<tr><td colspan="4">Aún no hay promociones. Agrega un producto de temporada para mostrarlo aquí.</td></tr>`;
+    }
+
+    async function loadPromotions() {
+        const { data, error } = await client
+            .from("store_promotions")
+            .select("id,name,description,image_url,prices,price_labels,is_active,created_at")
+            .order("created_at", { ascending: false });
+        if (error) {
+            setMessage(promotionsMessage, `No se pudieron cargar las promociones: ${error.message}`, "error");
+            return;
+        }
+        promotions = data;
+        renderPromotions();
+    }
+
+    function renderReviews() {
+        reviewsTable.innerHTML = reviews.length
+            ? reviews.map(review => {
+                const name = review.is_anonymous ? "Anónimo" : review.display_name;
+                const stars = Array.from({ length: 5 }, (_, index) =>
+                    `<i class="fa-solid fa-star${index < review.rating ? "" : " is-empty"}" aria-hidden="true"></i>`
+                ).join("");
+                return `<tr>
+                    <td><strong>${escapeHTML(name)}</strong><small class="admin-date">${escapeHTML(new Date(review.created_at).toLocaleDateString("es-CO"))}</small></td>
+                    <td><span class="admin-review-stars" aria-label="${review.rating} de 5 estrellas">${stars}</span></td>
+                    <td class="admin-review-text">${escapeHTML(review.review_text)}</td>
+                    <td><span class="admin-status ${review.is_approved ? "is-active" : "is-pending"}">${review.is_approved ? "Publicada" : "Pendiente"}</span></td>
+                    <td><div class="row-actions">
+                        <button class="button button-light" type="button" data-edit-review="${review.id}"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="button button-primary" type="button" data-review-approval="${review.id}" data-approved="${!review.is_approved}">${review.is_approved ? "Ocultar" : "Aprobar"}</button>
+                        <button class="button button-danger" type="button" data-delete-review="${review.id}" aria-label="Eliminar reseña de ${escapeHTML(name)}"><i class="fa-solid fa-trash"></i></button>
+                    </div></td>
+                </tr>`;
+            }).join("")
+            : `<tr><td colspan="5">Todavía no han llegado reseñas.</td></tr>`;
+    }
+
+    async function loadReviews() {
+        const { data, error } = await client
+            .from("store_reviews")
+            .select("id,display_name,is_anonymous,rating,review_text,is_approved,created_at")
+            .order("created_at", { ascending: false });
+        if (error) {
+            setMessage(reviewsMessage, `No se pudieron cargar las reseñas: ${error.message}`, "error");
+            return;
+        }
+        reviews = data;
+        renderReviews();
     }
 
     function renderCategories() {
@@ -262,9 +343,20 @@ document.addEventListener("DOMContentLoaded", () => {
         loginView.hidden = true;
         dashboardView.hidden = false;
         await loadCategories();
-        const [productsResult, contentResult] = await Promise.allSettled([loadProducts(), loadContent()]);
+        const [productsResult, promotionsResult, reviewsResult, contentResult] = await Promise.allSettled([
+            loadProducts(),
+            loadPromotions(),
+            loadReviews(),
+            loadContent()
+        ]);
         if (productsResult.status === "rejected") {
             setMessage(productsMessage, `No se pudieron cargar los productos: ${productsResult.reason.message}`, "error");
+        }
+        if (promotionsResult.status === "rejected") {
+            setMessage(promotionsMessage, `No se pudieron cargar las promociones: ${promotionsResult.reason.message}`, "error");
+        }
+        if (reviewsResult.status === "rejected") {
+            setMessage(reviewsMessage, `No se pudieron cargar las reseñas: ${reviewsResult.reason.message}`, "error");
         }
         if (contentResult.status === "rejected") {
             setMessage(contentMessage, `No se pudieron cargar los textos: ${contentResult.reason.message}`, "error");
@@ -479,6 +571,167 @@ document.addEventListener("DOMContentLoaded", () => {
         await loadCategories();
     });
 
+    function openPromotionForm(promotion) {
+        promotionForm.reset();
+        document.getElementById("promotionId").value = promotion?.id || "";
+        document.getElementById("promotionName").value = promotion?.name || "";
+        document.getElementById("promotionDescription").value = promotion?.description || "";
+        document.getElementById("promotionPrices").value = promotion?.prices?.join(", ") || "";
+        document.getElementById("promotionImage").value = promotion?.image_url || "";
+        document.getElementById("promotionActive").checked = promotion ? promotion.is_active : true;
+        document.getElementById("promotionDialogTitle").textContent = promotion ? "Editar promoción" : "Agregar promoción";
+        document.getElementById("savePromotionButton").textContent = promotion ? "Guardar cambios" : "Guardar promoción";
+        setMessage(document.getElementById("promotionFormMessage"), "");
+        promotionDialog.showModal();
+    }
+
+    document.getElementById("newPromotionButton").addEventListener("click", () => openPromotionForm());
+    document.getElementById("closePromotionDialog").addEventListener("click", () => promotionDialog.close());
+    document.getElementById("cancelPromotion").addEventListener("click", () => promotionDialog.close());
+
+    promotionForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const prices = document.getElementById("promotionPrices").value
+            .split(",")
+            .map(value => Number(value.trim().replace(/\D/g, "")))
+            .filter(value => Number.isInteger(value) && value > 0);
+        if (!prices.length) {
+            setMessage(document.getElementById("promotionFormMessage"), "Ingresa al menos un precio mayor que cero.", "error");
+            return;
+        }
+
+        const promotionId = document.getElementById("promotionId").value;
+        const promotion = {
+            name: document.getElementById("promotionName").value.trim(),
+            description: document.getElementById("promotionDescription").value.trim(),
+            prices,
+            price_labels: [],
+            image_url: document.getElementById("promotionImage").value.trim() || null,
+            is_active: document.getElementById("promotionActive").checked
+        };
+        const saveButton = document.getElementById("savePromotionButton");
+        saveButton.disabled = true;
+        const query = promotionId
+            ? client.from("store_promotions").update(promotion).eq("id", promotionId)
+            : client.from("store_promotions").insert(promotion);
+        const { error } = await query;
+        saveButton.disabled = false;
+        if (error) {
+            setMessage(document.getElementById("promotionFormMessage"), `No se pudo guardar la promoción: ${error.message}`, "error");
+            return;
+        }
+
+        promotionDialog.close();
+        setMessage(promotionsMessage, promotionId ? "Promoción actualizada." : "Promoción agregada.", "success");
+        await loadPromotions();
+    });
+
+    promotionsTable.addEventListener("click", async event => {
+        const editButton = event.target.closest("[data-edit-promotion]");
+        const deleteButton = event.target.closest("[data-delete-promotion]");
+        if (editButton) {
+            const promotion = promotions.find(item => item.id === editButton.dataset.editPromotion);
+            if (promotion) openPromotionForm(promotion);
+            return;
+        }
+        if (!deleteButton || !window.confirm("¿Eliminar esta promoción?")) return;
+
+        const { error } = await client.from("store_promotions").delete().eq("id", deleteButton.dataset.deletePromotion);
+        if (error) {
+            setMessage(promotionsMessage, `No se pudo eliminar la promoción: ${error.message}`, "error");
+            return;
+        }
+        setMessage(promotionsMessage, "Promoción eliminada.", "success");
+        await loadPromotions();
+    });
+
+    function syncAdminReviewName() {
+        const anonymous = document.getElementById("adminReviewAnonymous").checked;
+        const nameInput = document.getElementById("adminReviewName");
+        nameInput.disabled = anonymous;
+        nameInput.required = !anonymous;
+        if (anonymous) nameInput.value = "";
+    }
+
+    function openReviewForm(review) {
+        document.getElementById("adminReviewId").value = review.id;
+        document.getElementById("adminReviewName").value = review.display_name || "";
+        document.getElementById("adminReviewAnonymous").checked = review.is_anonymous;
+        document.getElementById("adminReviewRating").value = String(review.rating);
+        document.getElementById("adminReviewText").value = review.review_text;
+        document.getElementById("adminReviewApproved").checked = review.is_approved;
+        syncAdminReviewName();
+        setMessage(document.getElementById("reviewEditMessage"), "");
+        reviewDialog.showModal();
+    }
+
+    document.getElementById("adminReviewAnonymous").addEventListener("change", syncAdminReviewName);
+    document.getElementById("closeReviewDialog").addEventListener("click", () => reviewDialog.close());
+    document.getElementById("cancelReviewEdit").addEventListener("click", () => reviewDialog.close());
+
+    reviewFormAdmin.addEventListener("submit", async event => {
+        event.preventDefault();
+        const isAnonymous = document.getElementById("adminReviewAnonymous").checked;
+        const displayName = document.getElementById("adminReviewName").value.trim();
+        if (!isAnonymous && !displayName) {
+            setMessage(document.getElementById("reviewEditMessage"), "Escribe un nombre o selecciona publicar anónimamente.", "error");
+            return;
+        }
+
+        const saveButton = document.getElementById("saveReviewButton");
+        saveButton.disabled = true;
+        const { error } = await client.from("store_reviews")
+            .update({
+                display_name: isAnonymous ? null : displayName,
+                is_anonymous: isAnonymous,
+                rating: Number(document.getElementById("adminReviewRating").value),
+                review_text: document.getElementById("adminReviewText").value.trim(),
+                is_approved: document.getElementById("adminReviewApproved").checked
+            })
+            .eq("id", document.getElementById("adminReviewId").value);
+        saveButton.disabled = false;
+        if (error) {
+            setMessage(document.getElementById("reviewEditMessage"), `No se pudo guardar la reseña: ${error.message}`, "error");
+            return;
+        }
+        reviewDialog.close();
+        setMessage(reviewsMessage, "Reseña actualizada.", "success");
+        await loadReviews();
+    });
+
+    reviewsTable.addEventListener("click", async event => {
+        const editButton = event.target.closest("[data-edit-review]");
+        const approvalButton = event.target.closest("[data-review-approval]");
+        const deleteButton = event.target.closest("[data-delete-review]");
+        if (editButton) {
+            const review = reviews.find(item => item.id === editButton.dataset.editReview);
+            if (review) openReviewForm(review);
+            return;
+        }
+        if (approvalButton) {
+            const approved = approvalButton.dataset.approved === "true";
+            const { error } = await client.from("store_reviews")
+                .update({ is_approved: approved })
+                .eq("id", approvalButton.dataset.reviewApproval);
+            if (error) {
+                setMessage(reviewsMessage, `No se pudo actualizar la reseña: ${error.message}`, "error");
+                return;
+            }
+            setMessage(reviewsMessage, approved ? "Reseña aprobada y publicada." : "Reseña ocultada.", "success");
+            await loadReviews();
+            return;
+        }
+        if (!deleteButton || !window.confirm("¿Eliminar esta reseña definitivamente?")) return;
+
+        const { error } = await client.from("store_reviews").delete().eq("id", deleteButton.dataset.deleteReview);
+        if (error) {
+            setMessage(reviewsMessage, `No se pudo eliminar la reseña: ${error.message}`, "error");
+            return;
+        }
+        setMessage(reviewsMessage, "Reseña eliminada.", "success");
+        await loadReviews();
+    });
+
     function openProductForm(product) {
         if (!categories.length) {
             setMessage(productsMessage, "Agrega una categoría antes de crear productos.", "error");
@@ -495,6 +748,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("productPrices").value = product?.prices?.join(", ") || "";
         document.getElementById("productPriceLabels").value = JSON.stringify(product?.price_labels || []);
         document.getElementById("productImage").value = product?.image_url || "";
+        document.getElementById("productAvailable").checked = product?.is_available !== false;
+        document.getElementById("productFeatured").checked = product?.is_featured || false;
         document.getElementById("productDialogTitle").textContent = product ? "Editar producto" : "Agregar producto";
         setMessage(document.getElementById("productFormMessage"), "");
         productDialog.showModal();
@@ -558,7 +813,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const labels = JSON.parse(document.getElementById("productPriceLabels").value || "[]");
                 return labels[index] || "";
             }),
-            image_url: document.getElementById("productImage").value.trim() || null
+            image_url: document.getElementById("productImage").value.trim() || null,
+            is_available: document.getElementById("productAvailable").checked,
+            is_featured: document.getElementById("productFeatured").checked
         };
         if (!product.price_labels.some(Boolean)) product.price_labels = [];
         saveButton.disabled = true;

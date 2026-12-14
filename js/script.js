@@ -20,7 +20,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const categoryFilters = document.getElementById("categoryFilters");
     const productsGrid = document.getElementById("productsGrid");
+    const featuredSection = document.getElementById("featuredSection");
+    const featuredProductsGrid = document.getElementById("featuredProductsGrid");
+    const seasonalPromotionsSection = document.getElementById("seasonalPromotionsSection");
+    const promotionsGrid = document.getElementById("promotionsGrid");
+    const reviewsGrid = document.getElementById("reviewsGrid");
+    const reviewForm = document.getElementById("reviewForm");
+    const reviewFormMessage = document.getElementById("reviewFormMessage");
     let updateCategoryFilters = null;
+    let publicSupabaseClient = null;
 
     const backToTop = document.getElementById("backToTop");
     const currentYear = document.getElementById("currentYear");
@@ -534,7 +542,41 @@ const clearCartDialog = document.getElementById("clearCartDialog");
 const cancelClearCartButton = document.getElementById("cancelClearCartButton");
 const confirmClearCartButton = document.getElementById("confirmClearCartButton");
 
-let cart = [];
+const cartStorageKey = "la-fina-cart-v1";
+
+function loadSavedCart() {
+    try {
+        const savedCart = JSON.parse(window.localStorage.getItem(cartStorageKey) || "[]");
+        if (!Array.isArray(savedCart)) {
+            console.warn("El carrito guardado no tenía un formato válido.");
+            return [];
+        }
+        return savedCart
+            .filter(item =>
+                item &&
+                typeof item.product === "string" &&
+                Number.isSafeInteger(item.price) &&
+                item.price > 0 &&
+                typeof item.presentation === "string" &&
+                Number.isSafeInteger(item.quantity) &&
+                item.quantity > 0
+            )
+            .map(({ product, price, presentation, quantity }) => ({ product, price, presentation, quantity }));
+    } catch (error) {
+        console.warn("No se pudo recuperar el carrito guardado:", error.message);
+        return [];
+    }
+}
+
+function saveCart() {
+    try {
+        window.localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+    } catch (error) {
+        console.warn("No se pudo guardar el carrito en este dispositivo:", error.message);
+    }
+}
+
+let cart = loadSavedCart();
 
 /** @param {number} value */
 function formatCOP(value) {
@@ -605,6 +647,8 @@ function addToCart(product, price, presentation) {
 
 function renderCart() {
     if (!cartItemsContainer) return;
+
+    saveCart();
 
     if (clearCartButton) {
         clearCartButton.hidden = cart.length === 0;
@@ -790,8 +834,12 @@ function prepareStaticPriceButtons() {
 
 prepareStaticPriceButtons();
 
-if (productsGrid) {
-    productsGrid.addEventListener("click", event => {
+[
+    productsGrid,
+    featuredProductsGrid,
+    promotionsGrid
+].filter(Boolean).forEach(grid => {
+    grid.addEventListener("click", event => {
         const priceButton = event.target.closest(".price-option");
         if (!priceButton) return;
 
@@ -805,46 +853,67 @@ if (productsGrid) {
         priceButton.classList.add("selected");
         setTimeout(() => priceButton.classList.remove("selected"), 500);
     });
+});
+
+function renderStoreProductCard(product, categoryLabels, badge) {
+    let imageUrl = "";
+    try {
+        const parsedImageUrl = new URL(product.image_url);
+        if (["http:", "https:"].includes(parsedImageUrl.protocol)) {
+            imageUrl = parsedImageUrl.href;
+        }
+    } catch {
+        imageUrl = "";
+    }
+
+    const available = product.is_available !== false && product.is_active !== false;
+    const prices = Array.isArray(product.prices) ? product.prices : [];
+    const labels = Array.isArray(product.price_labels) ? product.price_labels : [];
+    const priceButtons = prices
+        .map((price, index) => {
+            if (!Number.isInteger(price) || price <= 0) return "";
+            const basePresentation = getSizeLabel(price);
+            const presentation = labels[index]
+                ? `${labels[index]} · ${basePresentation}`
+                : basePresentation;
+            return `<button type="button" class="price-option" data-price="${price}" data-presentation="${escapeHTML(presentation)}" ${available ? "" : "disabled"}>${escapeHTML(presentation)} · ${formatCOP(price)}</button>`;
+        }).join("");
+    const categoryLabel = product.category
+        ? categoryLabels[product.category] || product.category
+        : "Edición limitada";
+    const categoryAttribute = product.category ? `data-category="${escapeHTML(product.category)}"` : "";
+
+    return `<article class="product-card is-visible${available ? "" : " is-sold-out"}" ${categoryAttribute}>
+        <div class="product-image">
+            ${imageUrl ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async">` : ""}
+            <span class="product-tag">${escapeHTML(categoryLabel)}</span>
+            ${badge ? `<span class="product-special-badge">${escapeHTML(badge)}</span>` : ""}
+            ${available ? "" : `<span class="product-stock-badge">Agotado</span>`}
+        </div>
+        <div class="product-info">
+            <h3>${escapeHTML(product.name)}</h3>
+            <p>${escapeHTML(product.description)}</p>
+            <div class="product-prices">${priceButtons}</div>
+        </div>
+    </article>`;
 }
 
 function renderSupabaseProducts(products, categories) {
     const categoryLabels = Object.fromEntries(categories.map(category => [category.slug, category.name]));
 
-    productsGrid.innerHTML = products.map(product => {
-        let imageUrl = "";
-        try {
-            const parsedImageUrl = new URL(product.image_url);
-            if (["http:", "https:"].includes(parsedImageUrl.protocol)) {
-                imageUrl = parsedImageUrl.href;
-            }
-        } catch {
-            imageUrl = "";
-        }
+    productsGrid.innerHTML = products.map(product =>
+        renderStoreProductCard(product, categoryLabels, "")
+    ).join("");
 
-        const prices = Array.isArray(product.prices) ? product.prices : [];
-        const labels = Array.isArray(product.price_labels) ? product.price_labels : [];
-        const priceButtons = prices
-            .map((price, index) => {
-                if (!Number.isInteger(price) || price <= 0) return "";
-                const basePresentation = getSizeLabel(price);
-                const presentation = labels[index]
-                    ? `${labels[index]} · ${basePresentation}`
-                    : basePresentation;
-                return `<button type="button" class="price-option" data-price="${price}" data-presentation="${escapeHTML(presentation)}">${escapeHTML(presentation)} · ${formatCOP(price)}</button>`;
-            }).join("");
-
-        return `<article class="product-card is-visible" data-category="${escapeHTML(product.category)}">
-            <div class="product-image">
-                ${imageUrl ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async">` : ""}
-                <span class="product-tag">${escapeHTML(categoryLabels[product.category] || product.category)}</span>
-            </div>
-            <div class="product-info">
-                <h3>${escapeHTML(product.name)}</h3>
-                <p>${escapeHTML(product.description)}</p>
-                <div class="product-prices">${priceButtons}</div>
-            </div>
-        </article>`;
-    }).join("");
+    const featuredProducts = products.filter(product =>
+        product.is_featured && product.is_available !== false
+    );
+    if (featuredProductsGrid && featuredSection) {
+        featuredProductsGrid.innerHTML = featuredProducts.map(product =>
+            renderStoreProductCard(product, categoryLabels, "Recomendado")
+        ).join("");
+        featuredSection.hidden = featuredProducts.length === 0;
+    }
 
     if (categoryFilters) {
         const activeFilter = categoryFilters.querySelector("[data-filter].active")?.dataset.filter || "todos";
@@ -854,18 +923,44 @@ function renderSupabaseProducts(products, categories) {
     }
 }
 
+function renderPublicReviews(reviews) {
+    if (!reviewsGrid) return;
+    reviewsGrid.innerHTML = reviews.length
+        ? reviews.map(review => {
+            const stars = Array.from({ length: 5 }, (_, index) =>
+                `<i class="fa-solid fa-star${index < review.rating ? "" : " is-empty"}" aria-hidden="true"></i>`
+            ).join("");
+            const name = review.is_anonymous ? "Cliente anónimo" : review.display_name;
+            return `<article class="review-card">
+                <div class="review-stars" aria-label="${review.rating} de 5 estrellas">${stars}</div>
+                <blockquote>${escapeHTML(review.review_text)}</blockquote>
+                <p class="review-author">${escapeHTML(name)}</p>
+            </article>`;
+        }).join("")
+        : `<p class="reviews-empty">Aún no hay reseñas publicadas.</p>`;
+}
+
 async function loadManagedContent() {
     const config = window.LA_FINA_SUPABASE_CONFIG;
     if (!window.supabase || !config?.url || !config?.anonKey) return;
 
     const client = window.supabase.createClient(config.url, config.anonKey);
-    const [contentResult, categoriesResult, productsResult] = await Promise.all([
+    publicSupabaseClient = client;
+    const [contentResult, categoriesResult, productsResult, promotionsResult, reviewsResult] = await Promise.all([
         client.from("site_content").select("key,value"),
         client.from("store_categories").select("slug,name").order("name"),
         client.from("store_products")
-            .select("name,description,category,image_url,prices,price_labels,display_order,created_at")
+            .select("name,description,category,image_url,prices,price_labels,display_order,is_available,is_featured,created_at")
             .order("display_order", { ascending: true })
-            .order("created_at", { ascending: true })
+            .order("created_at", { ascending: true }),
+        client.from("store_promotions")
+            .select("name,description,image_url,prices,price_labels,is_active,created_at")
+            .eq("is_active", true)
+            .order("created_at", { ascending: false }),
+        client.from("store_reviews")
+            .select("display_name,is_anonymous,rating,review_text,created_at")
+            .eq("is_approved", true)
+            .order("created_at", { ascending: false })
     ]);
 
     if (contentResult.error) {
@@ -876,6 +971,11 @@ async function loadManagedContent() {
                 element.textContent = value;
             });
         });
+        const address = document.querySelector('[data-content-key="business_address"]')?.textContent.trim();
+        const directionsLink = document.getElementById("mapDirectionsLink");
+        if (address && directionsLink) {
+            directionsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, Colombia`)}`;
+        }
     }
 
     if (categoriesResult.error) {
@@ -889,6 +989,77 @@ async function loadManagedContent() {
     } else if (productsResult.data.length) {
         renderSupabaseProducts(productsResult.data, categoriesResult.data || []);
     }
+
+    if (promotionsResult.error) {
+        console.warn("No se pudieron cargar las promociones:", promotionsResult.error.message);
+    } else if (promotionsGrid && seasonalPromotionsSection) {
+        promotionsGrid.innerHTML = promotionsResult.data.map(promotion =>
+            renderStoreProductCard(promotion, {}, "Por tiempo limitado")
+        ).join("");
+        seasonalPromotionsSection.hidden = promotionsResult.data.length === 0;
+    }
+
+    if (reviewsResult.error) {
+        console.warn("No se pudieron cargar las reseñas:", reviewsResult.error.message);
+    } else {
+        renderPublicReviews(reviewsResult.data);
+    }
+}
+
+if (reviewForm) {
+    const reviewNameInput = document.getElementById("reviewName");
+    const anonymousCheckbox = document.getElementById("reviewAnonymous");
+    const submitReviewButton = document.getElementById("submitReviewButton");
+    reviewNameInput.required = true;
+    anonymousCheckbox.addEventListener("change", () => {
+        reviewNameInput.disabled = anonymousCheckbox.checked;
+        reviewNameInput.required = !anonymousCheckbox.checked;
+        if (anonymousCheckbox.checked) reviewNameInput.value = "";
+    });
+
+    reviewForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!publicSupabaseClient) {
+            reviewFormMessage.textContent = "No se pudo conectar con el sistema de reseñas. Inténtalo más tarde.";
+            reviewFormMessage.className = "review-form-message is-error";
+            return;
+        }
+
+        const isAnonymous = anonymousCheckbox.checked;
+        const displayName = reviewNameInput.value.trim();
+        if (!isAnonymous && !displayName) {
+            reviewFormMessage.textContent = "Escribe tu nombre o selecciona publicar de manera anónima.";
+            reviewFormMessage.className = "review-form-message is-error";
+            return;
+        }
+
+        submitReviewButton.disabled = true;
+        let error;
+        try {
+            ({ error } = await publicSupabaseClient.from("store_reviews").insert({
+                display_name: isAnonymous ? null : displayName,
+                is_anonymous: isAnonymous,
+                rating: Number(document.getElementById("reviewRating").value),
+                review_text: document.getElementById("reviewText").value.trim()
+            }));
+        } catch (requestError) {
+            error = requestError;
+        } finally {
+            submitReviewButton.disabled = false;
+        }
+
+        if (error) {
+            reviewFormMessage.textContent = `No se pudo enviar la reseña: ${error.message || "error de conexión"}`;
+            reviewFormMessage.className = "review-form-message is-error";
+            return;
+        }
+
+        reviewForm.reset();
+        reviewNameInput.disabled = false;
+        reviewNameInput.required = true;
+        reviewFormMessage.textContent = "¡Gracias! Tu reseña quedó pendiente de aprobación antes de publicarse.";
+        reviewFormMessage.className = "review-form-message is-success";
+    });
 }
 
 loadManagedContent().catch(error => {
