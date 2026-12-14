@@ -12,7 +12,7 @@ El workflow de `.github/workflows/pages.yml` publica el sitio cada vez que hay c
 
 La estructura de base de datos está en `supabase/schema.sql`. La tabla del catálogo administrable se llama `store_products`, para no alterar una tabla `products` que ya existía en el proyecto.
 
-Si ya configuraste las tablas iniciales, ejecuta también el script `supabase/store_products.sql` desde **SQL Editor → New query** para crear la tabla que usa el panel.
+Si ya configuraste las tablas iniciales, ejecuta el script actualizado `supabase/store_products.sql` desde **SQL Editor → New query** para preparar el catálogo y sus categorías administrables. Es seguro volver a ejecutarlo y no modifica la tabla antigua `products`.
 
 1. Crea la cuenta del administrador en **Authentication → Users**.
 2. Autoriza su UUID insertándolo en `public.admin_users` desde SQL Editor:

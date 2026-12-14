@@ -1,8 +1,21 @@
+create table if not exists public.store_categories (
+    slug text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+    name text not null unique check (char_length(name) between 1 and 60),
+    created_at timestamptz not null default now()
+);
+
+insert into public.store_categories (slug, name)
+values
+    ('panes-dulces', 'Panes Dulces'),
+    ('panes-salados', 'Panes Salados'),
+    ('dulces-pasteles', 'Dulces y pasteles')
+on conflict (slug) do nothing;
+
 create table if not exists public.store_products (
     id uuid primary key default gen_random_uuid(),
     name text not null check (char_length(name) between 1 and 100),
     description text not null check (char_length(description) <= 500),
-    category text not null check (category in ('panes-dulces', 'panes-salados', 'dulces-pasteles')),
+    category text not null references public.store_categories (slug) on update cascade on delete restrict,
     image_url text,
     prices integer[] not null check (
         cardinality(prices) > 0
@@ -14,6 +27,17 @@ create table if not exists public.store_products (
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
+
+alter table public.store_products
+    drop constraint if exists store_products_category_check;
+
+alter table public.store_products
+    drop constraint if exists store_products_category_fkey;
+
+alter table public.store_products
+    add constraint store_products_category_fkey
+    foreign key (category) references public.store_categories (slug)
+    on update cascade on delete restrict;
 
 create or replace function public.is_admin()
 returns boolean
@@ -33,11 +57,35 @@ revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 
 alter table public.store_products enable row level security;
+alter table public.store_categories enable row level security;
 
 grant usage on schema public to anon, authenticated;
+grant select on public.store_categories to anon, authenticated;
+grant insert, update, delete on public.store_categories to authenticated;
 grant select on public.store_products to anon, authenticated;
 grant insert, update, delete on public.store_products to authenticated;
 grant execute on function public.is_admin() to authenticated;
+
+drop policy if exists "Store categories are public" on public.store_categories;
+create policy "Store categories are public"
+    on public.store_categories for select to anon, authenticated
+    using (true);
+
+drop policy if exists "Admins can insert store categories" on public.store_categories;
+create policy "Admins can insert store categories"
+    on public.store_categories for insert to authenticated
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can update store categories" on public.store_categories;
+create policy "Admins can update store categories"
+    on public.store_categories for update to authenticated
+    using ((select public.is_admin()))
+    with check ((select public.is_admin()));
+
+drop policy if exists "Admins can delete store categories" on public.store_categories;
+create policy "Admins can delete store categories"
+    on public.store_categories for delete to authenticated
+    using ((select public.is_admin()));
 
 drop policy if exists "Store products are public" on public.store_products;
 create policy "Store products are public"

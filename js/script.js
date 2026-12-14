@@ -7,6 +7,8 @@
    Adaptable a PC, tablets y celulares
 ========================================================= */
 
+let updateCategoryFilters = null;
+
 document.addEventListener("DOMContentLoaded", () => {
 
     /* =====================================================
@@ -238,10 +240,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (categoryFilters && productsGrid) {
 
-        const filterButtons = categoryFilters.querySelectorAll(
-            "[data-filter]"
-        );
-
 /** @param {string} category */
         function filterProducts(category) {
 
@@ -257,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             });
 
-            filterButtons.forEach(button => {
+            categoryFilters.querySelectorAll("[data-filter]").forEach(button => {
 
                 const isActive = button.dataset.filter === category;
 
@@ -272,20 +270,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-        filterButtons.forEach(button => {
-
-            button.addEventListener("click", () => {
-
-                const selectedCategory = button.dataset.filter;
-                filterProducts(selectedCategory);
-
-                productsGrid.scrollIntoView({
-                    behavior: prefersReducedMotion ? "auto" : "smooth",
-                    block: "start"
-                });
-
+        categoryFilters.addEventListener("click", event => {
+            const button = event.target.closest("[data-filter]");
+            if (!button) return;
+            filterProducts(button.dataset.filter);
+            productsGrid.scrollIntoView({
+                behavior: prefersReducedMotion ? "auto" : "smooth",
+                block: "start"
             });
-
         });
 
         // Los accesos del catálogo filtran la categoría y llevan a sus productos.
@@ -306,8 +298,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-        // Seleccionar todos al iniciar.
         filterProducts("todos");
+
+        updateCategoryFilters = categories => {
+            const activeFilter = categoryFilters.querySelector("[data-filter].active")?.dataset.filter || "todos";
+            categoryFilters.innerHTML = `
+                <button class="filter-btn" data-filter="todos" aria-pressed="false">Todos</button>
+                ${categories.map(category => `
+                    <button class="filter-btn" data-filter="${escapeHTML(category.slug)}" aria-pressed="false">${escapeHTML(category.name)}</button>
+                `).join("")}
+            `;
+            filterProducts(categories.some(category => category.slug === activeFilter) ? activeFilter : "todos");
+        };
 
     }
 
@@ -773,12 +775,8 @@ if (productsGrid) {
     });
 }
 
-function renderSupabaseProducts(products) {
-    const categoryLabels = {
-        "panes-dulces": "Pan Dulce",
-        "panes-salados": "Pan Salado",
-        "dulces-pasteles": "Dulce"
-    };
+function renderSupabaseProducts(products, categories) {
+    const categoryLabels = Object.fromEntries(categories.map(category => [category.slug, category.name]));
 
     productsGrid.innerHTML = products.map(product => {
         let imageUrl = "";
@@ -829,8 +827,9 @@ async function loadManagedContent() {
     if (!window.supabase || !config?.url || !config?.anonKey) return;
 
     const client = window.supabase.createClient(config.url, config.anonKey);
-    const [contentResult, productsResult] = await Promise.all([
+    const [contentResult, categoriesResult, productsResult] = await Promise.all([
         client.from("site_content").select("key,value"),
+        client.from("store_categories").select("slug,name").order("name"),
         client.from("store_products").select("name,description,category,image_url,prices,price_labels").order("created_at", { ascending: true })
     ]);
 
@@ -844,15 +843,23 @@ async function loadManagedContent() {
         });
     }
 
+    if (categoriesResult.error) {
+        console.warn("No se pudieron cargar las categorías:", categoriesResult.error.message);
+    } else if (updateCategoryFilters && categoriesResult.data.length) {
+        updateCategoryFilters(categoriesResult.data);
+    }
+
     if (productsResult.error) {
         console.warn("No se pudo cargar el catálogo de Supabase:", productsResult.error.message);
     } else if (productsResult.data.length) {
-        renderSupabaseProducts(productsResult.data);
+        renderSupabaseProducts(productsResult.data, categoriesResult.data || []);
     }
 }
 
-loadManagedContent().catch(error => {
-    console.warn("No se pudo sincronizar el contenido administrable:", error.message);
+document.addEventListener("DOMContentLoaded", () => {
+    loadManagedContent().catch(error => {
+        console.warn("No se pudo sincronizar el contenido administrable:", error.message);
+    });
 });
 
 

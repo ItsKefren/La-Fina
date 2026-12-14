@@ -81,6 +81,9 @@
                 <button class="tab active" type="button" data-tab="productsPanel" aria-selected="true">
                     <i class="fa-solid fa-bread-slice"></i> Productos
                 </button>
+                <button class="tab" type="button" data-tab="categoriesPanel" aria-selected="false">
+                    <i class="fa-solid fa-tags"></i> Categorías
+                </button>
                 <button class="tab" type="button" data-tab="contentPanel" aria-selected="false">
                     <i class="fa-solid fa-pen-to-square"></i> Textos del sitio
                 </button>
@@ -108,6 +111,36 @@
                             <tr><th>Producto</th><th>Categoría</th><th>Precios</th><th>Acciones</th></tr>
                         </thead>
                         <tbody id="productsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="categoriesPanel" hidden>
+                <div class="panel-heading">
+                    <div>
+                        <h2>Categorías</h2>
+                        <p class="muted">Crea y cambia los nombres que aparecen en la tienda.</p>
+                    </div>
+                </div>
+                <form id="categoryForm" class="category-form">
+                    <input id="categorySlug" type="hidden">
+                    <label for="categoryName">Nombre de la categoría</label>
+                    <input id="categoryName" type="text" maxlength="60" placeholder="Por ejemplo: Panes integrales" required>
+                    <p class="muted category-help">Al cambiar el nombre, los productos se conservan. No se puede borrar una categoría que tenga productos.</p>
+                    <div class="button-row">
+                        <button class="button button-light" type="button" id="cancelCategoryEdit" hidden>Cancelar edición</button>
+                        <button class="button button-primary" type="submit" id="saveCategoryButton">
+                            <i class="fa-solid fa-plus"></i> Agregar categoría
+                        </button>
+                    </div>
+                </form>
+                <p class="notice" id="categoriesMessage" role="status" aria-live="polite"></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Nombre</th><th>Clave</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="categoriesTable"></tbody>
                     </table>
                 </div>
             </section>
@@ -143,9 +176,7 @@
             <textarea id="productDescription" name="description" rows="3" maxlength="500" required></textarea>
             <label for="productCategory">Categoría</label>
             <select id="productCategory" name="category" required>
-                <option value="panes-dulces">Panes dulces</option>
-                <option value="panes-salados">Panes salados</option>
-                <option value="dulces-pasteles">Dulces y pasteles</option>
+                <option value="">Cargando categorías…</option>
             </select>
             <label for="productPrices">Precios en pesos (separados por coma)</label>
             <input id="productPrices" name="prices" type="text" inputmode="numeric" placeholder="2500, 4000" required>
