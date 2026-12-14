@@ -7,8 +7,6 @@
    Adaptable a PC, tablets y celulares
 ========================================================= */
 
-let updateCategoryFilters = null;
-
 document.addEventListener("DOMContentLoaded", () => {
 
     /* =====================================================
@@ -22,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const categoryFilters = document.getElementById("categoryFilters");
     const productsGrid = document.getElementById("productsGrid");
+    let updateCategoryFilters = null;
 
     const backToTop = document.getElementById("backToTop");
     const currentYear = document.getElementById("currentYear");
@@ -856,10 +855,8 @@ async function loadManagedContent() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    loadManagedContent().catch(error => {
-        console.warn("No se pudo sincronizar el contenido administrable:", error.message);
-    });
+loadManagedContent().catch(error => {
+    console.warn("No se pudo sincronizar el contenido administrable:", error.message);
 });
 
 
