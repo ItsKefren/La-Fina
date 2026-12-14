@@ -10,7 +10,9 @@ El workflow de `.github/workflows/pages.yml` publica el sitio cada vez que hay c
 
 ## Configuración de Supabase
 
-La estructura de base de datos está en `supabase/schema.sql`. Se ejecuta desde **SQL Editor → New query** en el proyecto de Supabase.
+La estructura de base de datos está en `supabase/schema.sql`. La tabla del catálogo administrable se llama `store_products`, para no alterar una tabla `products` que ya existía en el proyecto.
+
+Si ya configuraste las tablas iniciales, ejecuta también el script `supabase/store_products.sql` desde **SQL Editor → New query** para crear la tabla que usa el panel.
 
 1. Crea la cuenta del administrador en **Authentication → Users**.
 2. Autoriza su UUID insertándolo en `public.admin_users` desde SQL Editor:
