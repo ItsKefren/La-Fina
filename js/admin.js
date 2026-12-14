@@ -11,12 +11,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const loginMessage = document.getElementById("loginMessage");
     const passwordUpdateMessage = document.getElementById("passwordUpdateMessage");
     const productsMessage = document.getElementById("productsMessage");
+    const categoriesMessage = document.getElementById("categoriesMessage");
     const contentMessage = document.getElementById("contentMessage");
     const productDialog = document.getElementById("productDialog");
     const productForm = document.getElementById("productForm");
     const productsTable = document.getElementById("productsTable");
+    const categoriesTable = document.getElementById("categoriesTable");
+    const categoryForm = document.getElementById("categoryForm");
     const contentFields = document.getElementById("contentFields");
     const contentForm = document.getElementById("contentForm");
+    let categories = [];
     const contentDefinitions = [
         ["top_message", "Mensaje superior", "Hecho con cariño, recién horneado para ti"],
         ["hero_eyebrow", "Frase sobre el título principal", "EL SABOR DE LO RECIÉN HORNEADO"],
@@ -42,12 +46,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ["contact_title_accent", "Título de contacto", "algo delicioso?"],
         ["contact_description", "Descripción de contacto", "Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!"]
     ].map(([key, label, value]) => ({ key, label, value }));
-    const categoryLabels = {
-        "panes-dulces": "Panes dulces",
-        "panes-salados": "Panes salados",
-        "dulces-pasteles": "Dulces y pasteles"
-    };
-
     function setMessage(element, message, type) {
         element.textContent = message;
         element.className = `notice${type ? ` ${type}` : ""}`;
@@ -119,10 +117,11 @@ document.addEventListener("DOMContentLoaded", () => {
             ? products.map(product => {
                 const image = safeImageUrl(product.image_url);
                 const prices = Array.isArray(product.prices) ? product.prices : [];
+                const categoryName = categories.find(category => category.slug === product.category)?.name || product.category;
                 return `<tr>
                     <td><div class="product-cell">${image ? `<img src="${escapeHTML(image)}" alt="">` : `<span class="brand-icon"><i class="fa-solid fa-bread-slice"></i></span>`}
                         <span><strong>${escapeHTML(product.name)}</strong><small>${escapeHTML(product.description)}</small></span></div></td>
-                    <td>${escapeHTML(categoryLabels[product.category] || product.category)}</td>
+                    <td>${escapeHTML(categoryName)}</td>
                     <td>${prices.map(formatCOP).join(" · ")}</td>
                     <td><div class="row-actions">
                         <button class="button button-light" type="button" data-edit="${product.id}"><i class="fa-solid fa-pen"></i> Editar</button>
@@ -143,6 +142,41 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         renderProducts(data);
+    }
+
+    function renderCategories() {
+        categoriesTable.innerHTML = categories.length
+            ? categories.map(category => `<tr>
+                <td>${escapeHTML(category.name)}</td>
+                <td><code>${escapeHTML(category.slug)}</code></td>
+                <td><div class="row-actions">
+                    <button class="button button-light" type="button" data-edit-category="${escapeHTML(category.slug)}">
+                        <i class="fa-solid fa-pen"></i> Editar
+                    </button>
+                    <button class="button button-danger" type="button" data-delete-category="${escapeHTML(category.slug)}" aria-label="Eliminar categoría ${escapeHTML(category.name)}">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div></td>
+            </tr>`).join("")
+            : `<tr><td colspan="3">Aún no hay categorías.</td></tr>`;
+
+        const categorySelect = document.getElementById("productCategory");
+        categorySelect.innerHTML = categories.length
+            ? categories.map(category => `<option value="${escapeHTML(category.slug)}">${escapeHTML(category.name)}</option>`).join("")
+            : `<option value="">Primero agrega una categoría</option>`;
+    }
+
+    async function loadCategories() {
+        const { data, error } = await client
+            .from("store_categories")
+            .select("slug,name")
+            .order("name");
+        if (error) {
+            setMessage(categoriesMessage, `No se pudieron cargar las categorías: ${error.message}`, "error");
+            return;
+        }
+        categories = data;
+        renderCategories();
     }
 
     async function showDashboard(session) {
@@ -172,6 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         loginView.hidden = true;
         dashboardView.hidden = false;
+        await loadCategories();
         const [productsResult, contentResult] = await Promise.allSettled([loadProducts(), loadContent()]);
         if (productsResult.status === "rejected") {
             setMessage(productsMessage, `No se pudieron cargar los productos: ${productsResult.reason.message}`, "error");
@@ -296,12 +331,109 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    function slugifyCategoryName(name) {
+        return name.normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+    }
+
+    function resetCategoryForm() {
+        categoryForm.reset();
+        document.getElementById("categorySlug").value = "";
+        document.getElementById("cancelCategoryEdit").hidden = true;
+        document.getElementById("saveCategoryButton").innerHTML =
+            '<i class="fa-solid fa-plus"></i> Agregar categoría';
+    }
+
+    document.getElementById("cancelCategoryEdit").addEventListener("click", resetCategoryForm);
+
+    categoryForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const name = document.getElementById("categoryName").value.trim();
+        const categorySlugInput = document.getElementById("categorySlug");
+        const slug = categorySlugInput.value || slugifyCategoryName(name);
+        if (!slug) {
+            setMessage(categoriesMessage, "Escribe un nombre válido para la categoría.", "error");
+            return;
+        }
+
+        const saveButton = document.getElementById("saveCategoryButton");
+        saveButton.disabled = true;
+        const query = categorySlugInput.value
+            ? client.from("store_categories").update({ name }).eq("slug", slug)
+            : client.from("store_categories").insert({ slug, name });
+        const { error } = await query;
+        saveButton.disabled = false;
+        if (error) {
+            setMessage(categoriesMessage, `No se pudo guardar la categoría: ${error.message}`, "error");
+            return;
+        }
+
+        setMessage(categoriesMessage, categorySlugInput.value ? "Categoría actualizada." : "Categoría agregada.", "success");
+        resetCategoryForm();
+        await loadCategories();
+        await loadProducts();
+    });
+
+    categoriesTable.addEventListener("click", async event => {
+        const editButton = event.target.closest("[data-edit-category]");
+        const deleteButton = event.target.closest("[data-delete-category]");
+        if (!editButton && !deleteButton) return;
+
+        const slug = (editButton || deleteButton).dataset.editCategory ||
+            (editButton || deleteButton).dataset.deleteCategory;
+        const category = categories.find(item => item.slug === slug);
+        if (!category) return;
+
+        if (editButton) {
+            document.getElementById("categorySlug").value = category.slug;
+            document.getElementById("categoryName").value = category.name;
+            document.getElementById("cancelCategoryEdit").hidden = false;
+            document.getElementById("saveCategoryButton").innerHTML =
+                '<i class="fa-solid fa-floppy-disk"></i> Guardar cambios';
+            document.getElementById("categoryName").focus();
+            return;
+        }
+
+        const { count, error: countError } = await client
+            .from("store_products")
+            .select("id", { count: "exact", head: true })
+            .eq("category", category.slug);
+        if (countError) {
+            setMessage(categoriesMessage, `No se pudo comprobar si tiene productos: ${countError.message}`, "error");
+            return;
+        }
+        if (count > 0) {
+            setMessage(categoriesMessage, `No se puede borrar «${category.name}» porque tiene ${count} producto(s). Cambia esos productos a otra categoría primero.`, "error");
+            return;
+        }
+        if (!window.confirm(`¿Eliminar la categoría «${category.name}»?`)) return;
+
+        const { error } = await client
+            .from("store_categories")
+            .delete()
+            .eq("slug", category.slug);
+        if (error) {
+            setMessage(categoriesMessage, `No se pudo eliminar la categoría: ${error.message}`, "error");
+            return;
+        }
+        setMessage(categoriesMessage, "Categoría eliminada.", "success");
+        await loadCategories();
+    });
+
     function openProductForm(product) {
+        if (!categories.length) {
+            setMessage(productsMessage, "Agrega una categoría antes de crear productos.", "error");
+            return;
+        }
         productForm.reset();
         document.getElementById("productId").value = product?.id || "";
         document.getElementById("productName").value = product?.name || "";
         document.getElementById("productDescription").value = product?.description || "";
-        document.getElementById("productCategory").value = product?.category || "panes-dulces";
+        document.getElementById("productCategory").value = product?.category || categories[0].slug;
         document.getElementById("productPrices").value = product?.prices?.join(", ") || "";
         document.getElementById("productPriceLabels").value = JSON.stringify(product?.price_labels || []);
         document.getElementById("productImage").value = product?.image_url || "";
