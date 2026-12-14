@@ -12,7 +12,7 @@ El workflow de `.github/workflows/pages.yml` publica el sitio cada vez que hay c
 
 La estructura de base de datos está en `supabase/schema.sql`. La tabla del catálogo administrable se llama `store_products`, para no alterar una tabla `products` que ya existía en el proyecto.
 
-Si ya configuraste las tablas iniciales, ejecuta el script actualizado `supabase/store_products.sql` desde **SQL Editor → New query** para preparar el catálogo, sus categorías y el orden manual de productos. Es seguro volver a ejecutarlo, conserva el orden actual y no modifica la tabla antigua `products`.
+Si ya configuraste las tablas iniciales, ejecuta el script actualizado `supabase/store_products.sql` desde **SQL Editor → New query** para preparar el catálogo, categorías, disponibilidad, recomendados, promociones de temporada y reseñas moderadas. Es seguro volver a ejecutarlo, conserva los productos y su orden actual y no modifica la tabla antigua `products`.
 
 1. Crea la cuenta del administrador en **Authentication → Users**.
 2. Autoriza su UUID insertándolo en `public.admin_users` desde SQL Editor:
@@ -26,4 +26,4 @@ Si ya configuraste las tablas iniciales, ejecuta el script actualizado `supabase
 4. En Supabase, abre **Authentication → URL Configuration**. Configura **Site URL** como `https://itskefren.github.io/La-Fina/admin.html` y agrega esa misma dirección a **Redirect URLs** para que los enlaces de recuperación regresen al formulario correcto.
 5. Inicia sesión en `/admin.html` y pulsa **Importar catálogo actual** para cargar los productos existentes. La importación se puede hacer una sola vez; la tienda sigue mostrando su catálogo estático hasta que existan productos en la base de datos.
 
-El panel permite crear, editar, ordenar y eliminar productos, administrar categorías y cambiar títulos y textos de la página principal. Las imágenes se gestionan pegando una URL pública.
+El panel permite crear, editar, ordenar y eliminar productos, marcar productos como agotados o recomendados, administrar categorías y promociones temporales, aprobar reseñas y cambiar títulos, textos, dirección y horario de la página principal. Las imágenes se gestionan pegando una URL pública. Después de integrar nuevas funciones, vuelve a ejecutar `supabase/store_products.sql`; no vuelvas a importar el catálogo.

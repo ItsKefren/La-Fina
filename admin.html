@@ -84,6 +84,12 @@
                 <button class="tab" type="button" data-tab="categoriesPanel" aria-selected="false">
                     <i class="fa-solid fa-tags"></i> Categorías
                 </button>
+                <button class="tab" type="button" data-tab="promotionsPanel" aria-selected="false">
+                    <i class="fa-solid fa-bullhorn"></i> Promociones
+                </button>
+                <button class="tab" type="button" data-tab="reviewsPanel" aria-selected="false">
+                    <i class="fa-solid fa-star"></i> Reseñas
+                </button>
                 <button class="tab" type="button" data-tab="contentPanel" aria-selected="false">
                     <i class="fa-solid fa-pen-to-square"></i> Textos del sitio
                 </button>
@@ -145,6 +151,45 @@
                 </div>
             </section>
 
+            <section class="panel" id="promotionsPanel" hidden>
+                <div class="panel-heading">
+                    <div>
+                        <h2>Promociones de temporada</h2>
+                        <p class="muted">Publica productos especiales con precio e imagen, o desactívalos cuando termine la temporada.</p>
+                    </div>
+                    <button class="button button-primary" type="button" id="newPromotionButton">
+                        <i class="fa-solid fa-plus"></i> Agregar promoción
+                    </button>
+                </div>
+                <p class="notice" id="promotionsMessage" role="status" aria-live="polite"></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Producto temporal</th><th>Precios</th><th>Estado</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="promotionsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="reviewsPanel" hidden>
+                <div class="panel-heading">
+                    <div>
+                        <h2>Reseñas de clientes</h2>
+                        <p class="muted">Las reseñas nuevas quedan pendientes hasta que las apruebes.</p>
+                    </div>
+                </div>
+                <p class="notice" id="reviewsMessage" role="status" aria-live="polite"></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Cliente</th><th>Calificación</th><th>Reseña</th><th>Estado</th><th>Acciones</th></tr>
+                        </thead>
+                        <tbody id="reviewsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
             <section class="panel" id="contentPanel" hidden>
                 <div class="panel-heading">
                     <div>
@@ -185,10 +230,82 @@
             <input id="productPriceLabels" type="hidden">
             <label for="productImage">URL de imagen (opcional)</label>
             <input id="productImage" name="image_url" type="url" placeholder="https://...">
+            <div class="product-options">
+                <label class="checkbox-option">
+                    <input id="productAvailable" type="checkbox">
+                    Disponible para pedidos
+                </label>
+                <label class="checkbox-option">
+                    <input id="productFeatured" type="checkbox">
+                    Mostrar en recomendados
+                </label>
+            </div>
             <p class="notice" id="productFormMessage" role="alert"></p>
             <div class="dialog-actions">
                 <button class="button button-light" type="button" id="cancelProduct">Cancelar</button>
                 <button class="button button-primary" type="submit" id="saveProductButton">Guardar producto</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="product-dialog" id="promotionDialog">
+        <form id="promotionForm">
+            <div class="dialog-heading">
+                <div><p class="eyebrow">TEMPORADA O EDICIÓN LIMITADA</p><h2 id="promotionDialogTitle">Agregar promoción</h2></div>
+                <button class="icon-button" type="button" id="closePromotionDialog" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="promotionId" type="hidden">
+            <label for="promotionName">Nombre del producto</label>
+            <input id="promotionName" type="text" maxlength="100" required>
+            <label for="promotionDescription">Descripción</label>
+            <textarea id="promotionDescription" rows="3" maxlength="500" required></textarea>
+            <label for="promotionPrices">Precios en pesos (separados por coma)</label>
+            <input id="promotionPrices" type="text" inputmode="numeric" placeholder="3500, 5000" required>
+            <label for="promotionImage">URL de imagen (opcional)</label>
+            <input id="promotionImage" type="url" placeholder="https://...">
+            <label class="checkbox-option">
+                <input id="promotionActive" type="checkbox">
+                Publicar en la tienda
+            </label>
+            <p class="notice" id="promotionFormMessage" role="alert"></p>
+            <div class="dialog-actions">
+                <button class="button button-light" type="button" id="cancelPromotion">Cancelar</button>
+                <button class="button button-primary" type="submit" id="savePromotionButton">Guardar promoción</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="product-dialog" id="reviewDialog">
+        <form id="reviewFormAdmin">
+            <div class="dialog-heading">
+                <div><p class="eyebrow">MODERACIÓN</p><h2>Editar reseña</h2></div>
+                <button class="icon-button" type="button" id="closeReviewDialog" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="adminReviewId" type="hidden">
+            <label for="adminReviewName">Nombre visible</label>
+            <input id="adminReviewName" type="text" maxlength="60">
+            <label class="checkbox-option">
+                <input id="adminReviewAnonymous" type="checkbox">
+                Publicar anónimamente
+            </label>
+            <label for="adminReviewRating">Calificación</label>
+            <select id="adminReviewRating" required>
+                <option value="5">5 estrellas</option>
+                <option value="4">4 estrellas</option>
+                <option value="3">3 estrellas</option>
+                <option value="2">2 estrellas</option>
+                <option value="1">1 estrella</option>
+            </select>
+            <label for="adminReviewText">Reseña</label>
+            <textarea id="adminReviewText" rows="4" minlength="5" maxlength="600" required></textarea>
+            <label class="checkbox-option">
+                <input id="adminReviewApproved" type="checkbox">
+                Publicar en la página
+            </label>
+            <p class="notice" id="reviewEditMessage" role="alert"></p>
+            <div class="dialog-actions">
+                <button class="button button-light" type="button" id="cancelReviewEdit">Cancelar</button>
+                <button class="button button-primary" type="submit" id="saveReviewButton">Guardar cambios</button>
             </div>
         </form>
     </dialog>

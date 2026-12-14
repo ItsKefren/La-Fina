@@ -85,6 +85,8 @@
 
                 <a href="#nosotros" class="nav-link">Nosotros</a>
 
+                <a href="#resenas" class="nav-link">Reseñas</a>
+
                 <a href="#contacto" class="nav-link nav-contact">
                     Contáctanos
                 </a>
@@ -312,6 +314,16 @@ FIN DEL FUTURO SISTEMA DE DOMICILIOS
 
         </section>
 
+        <section class="products-section section-padding dynamic-store-section" id="featuredSection" hidden>
+            <div class="container">
+                <div class="section-heading">
+                    <span class="eyebrow">SELECCIÓN DE LA CASA</span>
+                    <h2>Nuestros recomendados</h2>
+                    <p>Algunos favoritos que queremos compartir contigo.</p>
+                </div>
+                <div class="products-grid" id="featuredProductsGrid"></div>
+            </div>
+        </section>
 
 
         <!-- ==========================================
@@ -946,6 +958,17 @@ FIN DEL FUTURO SISTEMA DE DOMICILIOS
             </div>
         </section>
 
+        <section class="products-section section-padding dynamic-store-section" id="seasonalPromotionsSection" hidden>
+            <div class="container">
+                <div class="section-heading">
+                    <span class="eyebrow">POR TIEMPO LIMITADO</span>
+                    <h2>Especiales de temporada</h2>
+                    <p>Productos especiales disponibles por tiempo limitado.</p>
+                </div>
+                <div class="products-grid" id="promotionsGrid"></div>
+            </div>
+        </section>
+
         <!-- BANNER ESPECIAL -->
         <section class="special-banner">
             <div class="container special-content">
@@ -996,6 +1019,45 @@ FIN DEL FUTURO SISTEMA DE DOMICILIOS
             </div>
         </section>
 
+        <section class="reviews-section section-padding" id="resenas">
+            <div class="container">
+                <div class="section-heading">
+                    <span class="eyebrow">VOCES DE NUESTRA COMUNIDAD</span>
+                    <h2>Reseñas de clientes</h2>
+                    <p>¿Te gustó algo de La Fina? Cuéntanos tu experiencia.</p>
+                </div>
+                <div class="reviews-layout">
+                    <div class="reviews-grid" id="reviewsGrid">
+                        <p class="reviews-empty">Aún no hay reseñas publicadas.</p>
+                    </div>
+                    <form class="review-form" id="reviewForm">
+                        <h3>Comparte tu experiencia</h3>
+                        <label for="reviewName">Nombre que se mostrará</label>
+                        <input id="reviewName" type="text" maxlength="60" autocomplete="name" placeholder="Tu nombre">
+                        <label class="review-anonymous-option">
+                            <input id="reviewAnonymous" type="checkbox">
+                            Publicar de manera anónima
+                        </label>
+                        <label for="reviewRating">Calificación</label>
+                        <select id="reviewRating" required>
+                            <option value="5">5 estrellas — Excelente</option>
+                            <option value="4">4 estrellas — Muy bueno</option>
+                            <option value="3">3 estrellas — Bueno</option>
+                            <option value="2">2 estrellas — Puede mejorar</option>
+                            <option value="1">1 estrella — Necesita mejorar</option>
+                        </select>
+                        <label for="reviewText">Tu reseña</label>
+                        <textarea id="reviewText" rows="4" minlength="5" maxlength="600" placeholder="Cuéntanos qué te gustó..." required></textarea>
+                        <button class="btn btn-primary" type="submit" id="submitReviewButton">
+                            Enviar reseña <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                        <p class="review-form-note">La reseña se publicará después de ser revisada por nuestro equipo.</p>
+                        <p class="review-form-message" id="reviewFormMessage" role="status" aria-live="polite"></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
         <!-- CONTACTO -->
         <section class="contact-section section-padding" id="contacto">
             <div class="container">
@@ -1005,8 +1067,11 @@ FIN DEL FUTURO SISTEMA DE DOMICILIOS
                         <h2>¿Se te antojó <br><span data-content-key="contact_title_accent">algo delicioso?</span></h2>
                         <p data-content-key="contact_description">Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!</p>
                         <div class="contact-details">
-                            <div><i class="fa-solid fa-store"></i><span>CL 1B CR 8 6 Martínez, Cereté.</span></div>
+                            <div><i class="fa-solid fa-store"></i><span data-content-key="business_address">CL 1B CR 8 6 Martínez, Cereté</span></div>
+                            <div><i class="fa-regular fa-clock"></i><span class="business-hours" data-content-key="business_hours">Lunes a sábado: 6:30 a. m. - 9:30 p. m.
+Domingos: 8:00 a. m. - 9:30 p. m.</span></div>
                             <div><i class="fa-solid fa-bread-slice"></i><span>Pan recién horneado y productos para todos los gustos</span></div>
+                            <div><i class="fa-solid fa-location-arrow"></i><a class="contact-map-link" id="mapDirectionsLink" href="https://www.google.com/maps/search/?api=1&amp;query=CL%201B%20CR%208%206%20Mart%C3%ADnez%2C%20Ceret%C3%A9%2C%20Colombia" target="_blank" rel="noopener noreferrer">Cómo llegar con Google Maps</a></div>
                         </div>
                     </div>
                     <div class="contact-decoration" aria-hidden="true">
