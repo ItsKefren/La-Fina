@@ -94,8 +94,9 @@ document.addEventListener("DOMContentLoaded", () => {
             fields: [
                 ["contact_title_accent", "Parte final resaltada del título", "algo delicioso?", "Cambia solo esta frase; “¿Se te antojó” permanece fija."],
                 ["contact_description", "Descripción de contacto", "Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!", "Aparece debajo del título de contacto."],
-                ["business_address", "Dirección del local", "CL 1B CR 8 6 Martínez, Cereté", "También se usa para abrir la búsqueda de Google Maps."],
-                ["business_hours", "Horario de atención", "Lunes a sábado: 6:30 a. m. - 9:30 p. m.\nDomingos: 8:00 a. m. - 9:30 p. m.", "Usa una línea por cada horario; los saltos de línea se conservan."]
+                ["business_address", "Dirección del local", "CL 1B CR 8 6 Martínez, Cereté", "Dirección que se muestra en la página. El enlace de Maps abre el perfil actual del negocio."],
+                ["business_hours", "Horario de atención", "Lunes a sábado: 6:30 a. m. - 9:30 p. m.\nDomingos: 8:00 a. m. - 9:30 p. m.", "Usa una línea por cada horario; los saltos de línea se conservan."],
+                ["business_phone", "Celular de contacto", "314 717 2313", "Los clientes podrán tocar el número para llamarte desde su celular."]
             ]
         }
     ];

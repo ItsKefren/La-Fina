@@ -2785,6 +2785,18 @@ a:focus-visible {
     text-decoration: underline;
 }
 
+.contact-phone-link {
+    display: block;
+    min-width: 0;
+    color: var(--text-soft);
+    text-decoration: none;
+}
+
+.contact-phone-link:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
 .reviews-section {
     background: var(--surface-alt);
 }

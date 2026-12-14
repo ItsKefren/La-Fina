@@ -971,10 +971,10 @@ async function loadManagedContent() {
                 element.textContent = value;
             });
         });
-        const address = document.querySelector('[data-content-key="business_address"]')?.textContent.trim();
-        const directionsLink = document.getElementById("mapDirectionsLink");
-        if (address && directionsLink) {
-            directionsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, Colombia`)}`;
+        const phoneLink = document.querySelector('[data-content-key="business_phone"]');
+        const phoneDigits = phoneLink?.textContent.replace(/\D/g, "");
+        if (phoneDigits) {
+            phoneLink.href = `tel:+${phoneDigits.startsWith("57") ? phoneDigits : `57${phoneDigits}`}`;
         }
     }
 
@@ -1009,8 +1009,54 @@ async function loadManagedContent() {
 if (reviewForm) {
     const reviewNameInput = document.getElementById("reviewName");
     const anonymousCheckbox = document.getElementById("reviewAnonymous");
+    const reviewTextInput = document.getElementById("reviewText");
     const submitReviewButton = document.getElementById("submitReviewButton");
+    let isSubmittingReview = false;
+
+    const prohibitedReviewPatterns = [
+        /\bhijue\s*put[ao]s?\b/,
+        /\bhijo\s+de\s+put[ao]s?\b/,
+        /\bmal\s*parid[oa]s?\b/,
+        /\bmal\s*pario\b/,
+        /\bh\s*p\b/,
+        /\bh\s*d\s*p\b/,
+        /\bput[ao]s?\b/,
+        /\b(?:gonorrea|maric[ao]s?|idiot[ao]s?|imbecil(?:es)?|estupid[oa]s?|pendej[oa]s?|babos[oa]s?|bobot[ao]s?|malnacid[oa]s?|mierd[ae]|care\s*chimba|care\s*verga|verga|fuck(?:er)?|shit)\b/
+    ];
+
+    function reviewContainsProfanity(text) {
+        const normalizedText = text.normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[013457]/g, character => ({
+                "0": "o",
+                "1": "i",
+                "3": "e",
+                "4": "a",
+                "5": "s",
+                "7": "t"
+            })[character])
+            .replace(/[^\p{L}\p{N}]+/gu, " ")
+            .replace(/(.)\1{2,}/g, "$1$1")
+            .trim();
+        return prohibitedReviewPatterns.some(pattern => pattern.test(normalizedText));
+    }
+
+    function updateReviewTextValidation() {
+        const containsProfanity = reviewContainsProfanity(reviewTextInput.value);
+        submitReviewButton.disabled = isSubmittingReview || containsProfanity;
+        if (containsProfanity) {
+            reviewFormMessage.textContent = "La reseña contiene palabras ofensivas. Cámbialas para poder enviarla.";
+            reviewFormMessage.className = "review-form-message is-error";
+        } else if (reviewFormMessage.textContent.startsWith("La reseña contiene palabras ofensivas.")) {
+            reviewFormMessage.textContent = "";
+            reviewFormMessage.className = "review-form-message";
+        }
+        return !containsProfanity;
+    }
+
     reviewNameInput.required = true;
+    reviewTextInput.addEventListener("input", updateReviewTextValidation);
     anonymousCheckbox.addEventListener("change", () => {
         reviewNameInput.disabled = anonymousCheckbox.checked;
         reviewNameInput.required = !anonymousCheckbox.checked;
@@ -1019,6 +1065,7 @@ if (reviewForm) {
 
     reviewForm.addEventListener("submit", async event => {
         event.preventDefault();
+        if (!updateReviewTextValidation()) return;
         if (!publicSupabaseClient) {
             reviewFormMessage.textContent = "No se pudo conectar con el sistema de reseñas. Inténtalo más tarde.";
             reviewFormMessage.className = "review-form-message is-error";
@@ -1033,7 +1080,8 @@ if (reviewForm) {
             return;
         }
 
-        submitReviewButton.disabled = true;
+        isSubmittingReview = true;
+        updateReviewTextValidation();
         let error;
         try {
             ({ error } = await publicSupabaseClient.from("store_reviews").insert({
@@ -1045,7 +1093,8 @@ if (reviewForm) {
         } catch (requestError) {
             error = requestError;
         } finally {
-            submitReviewButton.disabled = false;
+            isSubmittingReview = false;
+            updateReviewTextValidation();
         }
 
         if (error) {
@@ -1057,6 +1106,7 @@ if (reviewForm) {
         reviewForm.reset();
         reviewNameInput.disabled = false;
         reviewNameInput.required = true;
+        updateReviewTextValidation();
         reviewFormMessage.textContent = "¡Gracias! Tu reseña quedó pendiente de aprobación antes de publicarse.";
         reviewFormMessage.className = "review-form-message is-success";
     });
