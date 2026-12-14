@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadProducts() {
         const { data, error } = await client
-            .from("products")
+            .from("store_products")
             .select("id,name,description,category,image_url,prices,price_labels")
             .order("created_at", { ascending: true });
         if (error) {
@@ -320,14 +320,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!editButton && !deleteButton) return;
 
         if (editButton) {
-            const { data, error } = await client.from("products").select("*").eq("id", editButton.dataset.edit).single();
+            const { data, error } = await client.from("store_products").select("*").eq("id", editButton.dataset.edit).single();
             if (error) {
                 setMessage(productsMessage, `No se pudo abrir el producto: ${error.message}`, "error");
                 return;
             }
             openProductForm(data);
         } else if (window.confirm("¿Eliminar este producto del catálogo?")) {
-            const { error } = await client.from("products").delete().eq("id", deleteButton.dataset.delete);
+            const { error } = await client.from("store_products").delete().eq("id", deleteButton.dataset.delete);
             if (error) {
                 setMessage(productsMessage, `No se pudo eliminar: ${error.message}`, "error");
                 return;
@@ -364,8 +364,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const productId = document.getElementById("productId").value;
         saveButton.disabled = true;
         const query = productId
-            ? client.from("products").update(product).eq("id", productId)
-            : client.from("products").insert(product);
+            ? client.from("store_products").update(product).eq("id", productId)
+            : client.from("store_products").insert(product);
         const { error } = await query;
         saveButton.disabled = false;
         if (error) {
@@ -404,13 +404,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }).filter(product => product.name && product.prices.length);
             if (!products.length) throw new Error("No se encontraron productos para importar.");
 
-            const { count, error: countError } = await client.from("products").select("id", { count: "exact", head: true });
+            const { count, error: countError } = await client.from("store_products").select("id", { count: "exact", head: true });
             if (countError) throw countError;
             if (count > 0 && !window.confirm(`Ya hay ${count} productos en la base de datos. ¿Agregar también los ${products.length} del catálogo actual?`)) {
                 setMessage(productsMessage, "Importación cancelada.");
                 return;
             }
-            const { error } = await client.from("products").insert(products);
+            const { error } = await client.from("store_products").insert(products);
             if (error) throw error;
             setMessage(productsMessage, `Se importaron ${products.length} productos.`, "success");
             await loadProducts();

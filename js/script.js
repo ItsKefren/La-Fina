@@ -831,7 +831,7 @@ async function loadManagedContent() {
     const client = window.supabase.createClient(config.url, config.anonKey);
     const [contentResult, productsResult] = await Promise.all([
         client.from("site_content").select("key,value"),
-        client.from("products").select("name,description,category,image_url,prices,price_labels").order("created_at", { ascending: true })
+        client.from("store_products").select("name,description,category,image_url,prices,price_labels").order("created_at", { ascending: true })
     ]);
 
     if (contentResult.error) {

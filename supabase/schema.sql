@@ -3,7 +3,7 @@ create table if not exists public.admin_users (
     created_at timestamptz not null default now()
 );
 
-create table if not exists public.products (
+create table if not exists public.store_products (
     id uuid primary key default gen_random_uuid(),
     name text not null check (char_length(name) between 1 and 100),
     description text not null check (char_length(description) <= 500),
@@ -45,37 +45,37 @@ revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 
 alter table public.admin_users enable row level security;
-alter table public.products enable row level security;
+alter table public.store_products enable row level security;
 alter table public.site_content enable row level security;
 
 grant select on public.admin_users to authenticated;
-grant select on public.products, public.site_content to anon, authenticated;
-grant insert, update, delete on public.products, public.site_content to authenticated;
+grant select on public.store_products, public.site_content to anon, authenticated;
+grant insert, update, delete on public.store_products, public.site_content to authenticated;
 
 drop policy if exists "Admins can read their own role" on public.admin_users;
 create policy "Admins can read their own role"
     on public.admin_users for select to authenticated
     using ((select auth.uid()) = user_id);
 
-drop policy if exists "Products are public" on public.products;
-create policy "Products are public"
-    on public.products for select to anon, authenticated
+drop policy if exists "Store products are public" on public.store_products;
+create policy "Store products are public"
+    on public.store_products for select to anon, authenticated
     using (true);
 
-drop policy if exists "Admins can insert products" on public.products;
-create policy "Admins can insert products"
-    on public.products for insert to authenticated
+drop policy if exists "Admins can insert store products" on public.store_products;
+create policy "Admins can insert store products"
+    on public.store_products for insert to authenticated
     with check ((select public.is_admin()));
 
-drop policy if exists "Admins can update products" on public.products;
-create policy "Admins can update products"
-    on public.products for update to authenticated
+drop policy if exists "Admins can update store products" on public.store_products;
+create policy "Admins can update store products"
+    on public.store_products for update to authenticated
     using ((select public.is_admin()))
     with check ((select public.is_admin()));
 
-drop policy if exists "Admins can delete products" on public.products;
-create policy "Admins can delete products"
-    on public.products for delete to authenticated
+drop policy if exists "Admins can delete store products" on public.store_products;
+create policy "Admins can delete store products"
+    on public.store_products for delete to authenticated
     using ((select public.is_admin()));
 
 drop policy if exists "Site content is public" on public.site_content;
