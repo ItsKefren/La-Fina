@@ -829,7 +829,10 @@ async function loadManagedContent() {
     const [contentResult, categoriesResult, productsResult] = await Promise.all([
         client.from("site_content").select("key,value"),
         client.from("store_categories").select("slug,name").order("name"),
-        client.from("store_products").select("name,description,category,image_url,prices,price_labels").order("created_at", { ascending: true })
+        client.from("store_products")
+            .select("name,description,category,image_url,prices,price_labels,display_order,created_at")
+            .order("display_order", { ascending: true })
+            .order("created_at", { ascending: true })
     ]);
 
     if (contentResult.error) {

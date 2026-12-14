@@ -29,6 +29,7 @@ create table if not exists public.store_products (
     ),
     price_labels text[] not null default '{}'
         check (cardinality(price_labels) = 0 or cardinality(price_labels) = cardinality(prices)),
+    display_order integer not null default 0 check (display_order >= 0),
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
@@ -56,6 +57,107 @@ $$;
 
 revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
+
+create or replace function public.set_store_product_position()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    if new.display_order < 1 then
+        select coalesce(max(display_order), 0) + 1
+        into new.display_order
+        from public.store_products;
+    end if;
+    return new;
+end;
+$$;
+
+revoke all on function public.set_store_product_position() from public, anon, authenticated;
+
+drop trigger if exists set_store_product_position on public.store_products;
+create trigger set_store_product_position
+    before insert on public.store_products
+    for each row execute function public.set_store_product_position();
+
+create or replace function public.move_store_product(p_product_id uuid, p_position integer)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+    product_count integer;
+begin
+    if not public.is_admin() then
+        raise exception 'Only administrators can change product positions' using errcode = '42501';
+    end if;
+
+    lock table public.store_products in share row exclusive mode;
+
+    select count(*) into product_count from public.store_products;
+    if not exists (select 1 from public.store_products where id = p_product_id) then
+        raise exception 'Product not found';
+    end if;
+    if p_position is null or p_position < 1 or p_position > product_count then
+        raise exception 'Position must be between 1 and %', product_count;
+    end if;
+
+    with remaining_products as (
+        select id,
+            row_number() over (order by display_order, created_at, id) as old_position
+        from public.store_products
+        where id <> p_product_id
+    ),
+    ordered_products as (
+        select id,
+            (old_position + case when old_position >= p_position then 1 else 0 end)::integer as new_position
+        from remaining_products
+        union all
+        select p_product_id, p_position
+    )
+    update public.store_products as product
+    set display_order = ordered_products.new_position,
+        updated_at = now()
+    from ordered_products
+    where product.id = ordered_products.id;
+end;
+$$;
+
+create or replace function public.delete_store_product(p_product_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    if not public.is_admin() then
+        raise exception 'Only administrators can delete products' using errcode = '42501';
+    end if;
+
+    lock table public.store_products in share row exclusive mode;
+
+    delete from public.store_products where id = p_product_id;
+    if not found then
+        raise exception 'Product not found';
+    end if;
+
+    with ranked_products as (
+        select id, row_number() over (order by display_order, created_at, id) as position
+        from public.store_products
+    )
+    update public.store_products as product
+    set display_order = ranked_products.position::integer
+    from ranked_products
+    where product.id = ranked_products.id;
+end;
+$$;
+
+revoke all on function public.move_store_product(uuid, integer) from public, anon;
+revoke all on function public.delete_store_product(uuid) from public, anon;
+grant execute on function public.move_store_product(uuid, integer) to authenticated;
+grant execute on function public.delete_store_product(uuid) to authenticated;
 
 alter table public.admin_users enable row level security;
 alter table public.store_categories enable row level security;
