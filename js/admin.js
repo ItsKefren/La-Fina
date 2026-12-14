@@ -22,31 +22,74 @@ document.addEventListener("DOMContentLoaded", () => {
     const contentForm = document.getElementById("contentForm");
     let categories = [];
     let products = [];
-    const contentDefinitions = [
-        ["top_message", "Mensaje superior", "Hecho con cariño, recién horneado para ti"],
-        ["hero_eyebrow", "Frase sobre el título principal", "EL SABOR DE LO RECIÉN HORNEADO"],
-        ["hero_title_accent", "Título principal", "algo delicioso."],
-        ["hero_description", "Descripción de portada", "En Panadería La Fina encontrarás ese sabor especial que convierte cualquier momento en algo delicioso."],
-        ["hero_note", "Nota de portada", "Preparado con cariño para ti"],
-        ["feature_variety_title", "Beneficio: título de variedad", "Variedad"],
-        ["feature_variety_text", "Beneficio: texto de variedad", "Productos para todos los gustos."],
-        ["feature_tradition_title", "Beneficio: título de tradición", "Tradición"],
-        ["feature_tradition_text", "Beneficio: texto de tradición", "El sabor que siempre provoca volver."],
-        ["feature_prices_title", "Beneficio: título de precios", "Buenos precios"],
-        ["feature_prices_text", "Beneficio: texto de precios", "Delicias para diferentes presupuestos."],
-        ["catalog_title_accent", "Título del catálogo", "del horno"],
-        ["catalog_description", "Descripción del catálogo", "Explora nuestra variedad de panes y productos. ¡Seguro encontrarás tu favorito!"],
-        ["special_title_accent", "Título de sección especial", "grandes sabores."],
-        ["special_description", "Descripción de sección especial", "Encuentra ese pan o dulce que hace especial cualquier momento del día."],
-        ["drinks_title_accent", "Título de bebidas", "beber"],
-        ["drinks_description", "Descripción de bebidas", "Estamos preparando esta sección para ofrecerte más opciones."],
-        ["drinks_note", "Texto de bebidas", "Próximamente encontrarás aquí nuestras bebidas para acompañar tus productos favoritos."],
-        ["about_title_accent", "Título de nosotros", "bien hecho."],
-        ["about_description", "Descripción de nosotros", "En Panadería La Fina nos encanta compartir productos deliciosos para acompañar tus días. Queremos que encuentres variedad, buenos precios y ese sabor que siempre provoca volver."],
-        ["about_note", "Texto final de nosotros", "Te esperamos para que descubras tus favoritos."],
-        ["contact_title_accent", "Título de contacto", "algo delicioso?"],
-        ["contact_description", "Descripción de contacto", "Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!"]
-    ].map(([key, label, value]) => ({ key, label, value }));
+    const contentGroups = [
+        {
+            title: "Barra superior",
+            fields: [
+                ["top_message", "Mensaje de la barra superior", "Hecho con cariño, recién horneado para ti", "Aparece en la franja delgada de la parte más alta de la página."]
+            ]
+        },
+        {
+            title: "Portada",
+            fields: [
+                ["hero_eyebrow", "Frase pequeña sobre el título", "EL SABOR DE LO RECIÉN HORNEADO", "Es la etiqueta que aparece encima del título principal."],
+                ["hero_title_accent", "Parte final resaltada del título", "algo delicioso.", "Cambia solo esta frase; “Un buen día comienza con” permanece fija."],
+                ["hero_description", "Descripción de la portada", "En Panadería La Fina encontrarás ese sabor especial que convierte cualquier momento en algo delicioso.", "Es el párrafo que aparece debajo del título principal."],
+                ["hero_note", "Nota con el icono de corazón", "Preparado con cariño para ti", "Aparece debajo de los botones de la portada."]
+            ]
+        },
+        {
+            title: "Beneficios",
+            fields: [
+                ["feature_variety_title", "Título del beneficio: variedad", "Variedad", "Encabezado del primer beneficio."],
+                ["feature_variety_text", "Texto del beneficio: variedad", "Productos para todos los gustos.", "Descripción que aparece debajo de “Variedad”."],
+                ["feature_tradition_title", "Título del beneficio: tradición", "Tradición", "Encabezado del segundo beneficio."],
+                ["feature_tradition_text", "Texto del beneficio: tradición", "El sabor que siempre provoca volver.", "Descripción que aparece debajo de “Tradición”."],
+                ["feature_prices_title", "Título del beneficio: precios", "Buenos precios", "Encabezado del tercer beneficio."],
+                ["feature_prices_text", "Texto del beneficio: precios", "Delicias para diferentes presupuestos.", "Descripción que aparece debajo de “Buenos precios”."]
+            ]
+        },
+        {
+            title: "Catálogo",
+            fields: [
+                ["catalog_title_accent", "Parte final resaltada del título", "del horno", "Cambia solo “del horno”; “Delicias que salen” permanece fija."],
+                ["catalog_description", "Descripción del catálogo", "Explora nuestra variedad de panes y productos. ¡Seguro encontrarás tu favorito!", "Aparece debajo del título del catálogo."]
+            ]
+        },
+        {
+            title: "Antojo especial",
+            fields: [
+                ["special_title_accent", "Parte final resaltada del título", "grandes sabores.", "Cambia solo esta frase; “Pequeños momentos,” permanece fija."],
+                ["special_description", "Descripción del antojo especial", "Encuentra ese pan o dulce que hace especial cualquier momento del día.", "Aparece debajo del título de esta sección."]
+            ]
+        },
+        {
+            title: "Bebidas",
+            fields: [
+                ["drinks_title_accent", "Palabra final resaltada del título", "beber", "Cambia solo “beber”; “Algo delicioso para” permanece fijo."],
+                ["drinks_description", "Descripción de bebidas", "Estamos preparando esta sección para ofrecerte más opciones.", "Aparece debajo del título de la sección."],
+                ["drinks_note", "Mensaje de próximamente", "Próximamente encontrarás aquí nuestras bebidas para acompañar tus productos favoritos.", "Aparece dentro del recuadro de bebidas."]
+            ]
+        },
+        {
+            title: "Nosotros",
+            fields: [
+                ["about_title_accent", "Parte final resaltada del título", "bien hecho.", "Cambia solo esta frase; “El gusto por lo” permanece fija."],
+                ["about_description", "Descripción de la panadería", "En Panadería La Fina nos encanta compartir productos deliciosos para acompañar tus días. Queremos que encuentres variedad, buenos precios y ese sabor que siempre provoca volver.", "Es el párrafo principal de la sección “Conócenos”."],
+                ["about_note", "Mensaje final de la sección", "Te esperamos para que descubras tus favoritos.", "Aparece debajo de la descripción principal."]
+            ]
+        },
+        {
+            title: "Contacto",
+            fields: [
+                ["contact_title_accent", "Parte final resaltada del título", "algo delicioso?", "Cambia solo esta frase; “¿Se te antojó” permanece fija."],
+                ["contact_description", "Descripción de contacto", "Ven a conocer nuestra variedad de panes y productos. ¡Será un gusto atenderte!", "Aparece debajo del título de contacto."]
+            ]
+        }
+    ];
+    const contentDefinitions = contentGroups.flatMap(group => group.fields.map(([key, label, value, help]) => ({
+        key, label, value, help
+    })));
     function setMessage(element, message, type) {
         element.textContent = message;
         element.className = `notice${type ? ` ${type}` : ""}`;
@@ -92,11 +135,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderContentFields(values) {
-        contentFields.innerHTML = contentDefinitions.map(field => `
-            <div class="content-field">
-                <label for="content-${field.key}">${escapeHTML(field.label)}</label>
-                <textarea id="content-${field.key}" name="${field.key}" rows="2" maxlength="1000" required>${escapeHTML(values[field.key] ?? field.value)}</textarea>
-            </div>
+        contentFields.innerHTML = contentGroups.map(group => `
+            <fieldset class="content-group">
+                <legend>${escapeHTML(group.title)}</legend>
+                <div class="content-group-fields">
+                    ${group.fields.map(([key, label, value, help]) => `
+                        <div class="content-field">
+                            <label for="content-${key}">${escapeHTML(label)}</label>
+                            <textarea id="content-${key}" name="${key}" rows="2" maxlength="1000" required>${escapeHTML(values[key] ?? value)}</textarea>
+                            <small class="muted">${escapeHTML(help)}</small>
+                        </div>
+                    `).join("")}
+                </div>
+            </fieldset>
         `).join("");
     }
 

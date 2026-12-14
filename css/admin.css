@@ -151,8 +151,14 @@ td { font-size: .9rem; }
 .row-actions .button { min-height: 36px; padding: 7px 10px; }
 .button-danger { border-color: #efc7c1; color: #a63d30; background: #fff7f5; }
 .button-danger:hover { background: #ffebe7; }
-.content-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; margin-bottom: 24px; }
-.content-field label { margin-top: 12px; }
+.content-fields { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+.content-group { min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--border); border-radius: 14px; }
+.content-group legend { padding: 0 8px; color: var(--ink); font-weight: 700; }
+.content-group-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.content-field { min-width: 0; }
+.content-field label { margin-top: 0; }
+.content-field textarea { min-height: 76px; }
+.content-field small { display: block; margin-top: 6px; line-height: 1.4; }
 .category-form { max-width: 620px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: #fffaf0; }
 .category-form label { margin-top: 0; }
 .category-help { margin: 10px 0 0; font-size: .85rem; }
@@ -176,7 +182,7 @@ td { font-size: .9rem; }
     .button-row { width: 100%; align-items: stretch; flex-direction: column; }
     .button-row .button { width: 100%; }
     .panel { padding: 18px 14px; }
-    .content-fields { grid-template-columns: 1fr; }
+    .content-group-fields { grid-template-columns: 1fr; }
     .login-card { padding: 28px 22px; }
 }
 
