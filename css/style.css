@@ -2064,6 +2064,34 @@ body {
     color: var(--primary);
 }
 
+.cart-clear-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 12px;
+    border: 1px solid #efc7c1;
+    border-radius: 12px;
+    background: #fff7f5;
+    color: #a63d30;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cart-clear-button:hover:not(:disabled) {
+    border-color: #e6aaa1;
+    background: #ffebe7;
+}
+
+.cart-clear-button:disabled,
+.cart-clear-button[hidden] {
+    display: none;
+}
+
 #checkoutButton {
     width: 100%;
     padding: 15px;
